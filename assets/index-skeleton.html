@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>竖屏动效讲解片 · 宿主骨架</title>
+<!--
+  这是工程宿主。复制到 <project>/index.html 后：
+  1. 按分镜把 data-duration / data-start 全部改成本片真实的绝对时间；
+  2. 场景文件放在 compositions/，素材放在 assets/；
+  3. main 的 data-duration 必须等于最后一段结束时间（改时长后回来对一遍）。
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #05070f; }
+  #main { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+</style>
+<script src="assets/gsap.min.js"></script>
+</head>
+<body>
+<div id="main"
+     data-composition-id="main"
+     data-start="0" data-duration="68"
+     data-width="1080" data-height="1920" data-fps="30">
+
+  <!-- ===== 画面轨：track-index 1–10 ===== -->
+  <div id="s1-hook" data-composition-id="s1-hook"
+       data-composition-src="compositions/s1-hook.html"
+       data-start="0.00" data-duration="4.62"
+       data-track-index="1" data-track-kind="graphics"
+       data-width="1080" data-height="1920"></div>
+
+  <div id="s2-setup" data-composition-id="s2-setup"
+       data-composition-src="compositions/s2-setup.html"
+       data-start="4.62" data-duration="6.93"
+       data-track-index="2" data-track-kind="graphics"
+       data-width="1080" data-height="1920"></div>
+
+  <!-- 视频素材同理：data-composition-src 指向 abspath 或 assets 下的 mp4，
+       data-playback-rate 用来凑时长（0.75 / 0.5 / 0.45），
+       严禁片段时长短于宿主场景时长 —— 会黑场 -->
+  <!--
+  <div id="s3-video" data-composition-id="s3-video"
+       data-composition-src="assets/clips/official-8s.mp4"
+       data-start="11.55" data-duration="15.44"
+       data-playback-rate="0.5"
+       data-track-index="3" data-track-kind="video"
+       data-width="1080" data-height="1920"></div>
+  -->
+
+  <!-- ===== 音频轨：track-index 从 11 起 ===== -->
+  <!-- 旁白：data-duration 填真实文件时长，不要留空 -->
+  <audio id="a-vo1" data-composition-id="a-vo1" class="clip"
+         src="assets/imported/vo1.wav"
+         data-start="0.10" data-duration="4.272"
+         data-track-index="11" data-volume="1"></audio>
+
+  <audio id="a-vo2" data-composition-id="a-vo2" class="clip"
+         src="assets/imported/vo2.wav"
+         data-start="4.62" data-duration="6.680"
+         data-track-index="12" data-volume="1"></audio>
+
+  <!-- BGM：一条独立轨，已经过闪避处理（scripts/build_audio_bed.py 产出） -->
+  <audio id="a-bgm" data-composition-id="a-bgm" class="clip"
+         src="assets/imported/bgm_ducked.wav"
+         data-start="0" data-duration="68"
+         data-track-index="18" data-volume="1"></audio>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  单个场景骨架。复制到 compositions/sN-xxx.html 改名改内容。
+  要点：
+  · 场景根节点不要自己设 data-start / data-duration —— 由宿主决定；
+  · 所有动画写在一条 paused 的 gsap 时间轴里，注册到 window.__timelines；
+  · 时间轴内的秒数是**场景内相对时间**，从 0 开始；
+  · 1080×1920 下文字安全区 y ∈ [168, 1330]；
+  · 渐变字要把 .grad 挂在做动画的那一层，别挂父容器（子级 opacity:0 挡不住父级渐变背景）。
+-->
+<style>
+  @font-face { font-family: "NotoSC"; src: url("../assets/fonts/NotoSansSC-Black.otf"); font-weight: 900; }
+  @font-face { font-family: "NotoSC"; src: url("../assets/fonts/NotoSansSC-Medium.otf"); font-weight: 500; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; background: #05070f; overflow: hidden;
+               font-family: "NotoSC", system-ui, sans-serif; color: #f4f7ff; }
+  #stage { position: relative; width: 1080px; height: 1920px; }
+
+  .kicker { position: absolute; left: 84px; top: 196px; font-size: 34px; font-weight: 500;
+            letter-spacing: .32em; color: #7d8aa8; }
+
+  .big { position: absolute; left: 80px; top: 268px; width: 920px;
+         font-size: 128px; font-weight: 900; line-height: 1.14; letter-spacing: -.02em; }
+
+  /* 渐变高亮：挂在这一层，动画也做在这一层 */
+  .grad { background: linear-gradient(96deg, #6ef2c8 0%, #7db6ff 55%, #c79bff 100%);
+          -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .sub { position: absolute; left: 84px; top: 1050px; width: 900px;
+         font-size: 44px; font-weight: 500; line-height: 1.5; color: #aab6cf; }
+
+  /* 数据条：宽度用 scaleX 动，别动 width（会触发重排掉帧） */
+  .bar { position: absolute; left: 84px; height: 22px; border-radius: 11px;
+         transform-origin: left center; background: #2b3550; }
+  .bar.hot { background: linear-gradient(90deg, #6ef2c8, #7db6ff); }
+
+  .tag { position: absolute; left: 84px; font-size: 30px; font-weight: 500; color: #6d7891; }
+</style>
+<script src="../assets/gsap.min.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div class="kicker">第一刀 · 砍时长</div>
+  <div class="big">8 秒，<br><span class="grad">30 秒，</span><br>45 秒。</div>
+
+  <div class="bar"  id="b8"  style="top:1180px; width:180px;"></div>
+  <div class="tag"  id="t8"  style="top:1216px;">上一代 8s</div>
+  <div class="bar"  id="b30" style="top:1290px; width:600px;"></div>
+  <div class="tag"  id="t30" style="top:1326px;">竞品 30s</div>
+  <div class="bar hot" id="b45" style="top:1400px; width:900px;"></div>
+  <div class="tag"  id="t45" style="top:1436px;">45s · 一次成片</div>
+
+  <div class="sub">多出来的 15 秒，<br>够塞进一整场戏。</div>
+</div>
+
+<script>
+const tl = gsap.timeline({ paused: true });
+
+// 开场：标题分三层错峰入场
+tl.fromTo(".kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .45, ease: "power2.out" }, 0)
+  .fromTo(".big",    { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: .6,  ease: "power3.out" }, .12)
+  .fromTo(".sub",    { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5,  ease: "power2.out" }, .55)
+  // 三根条依次拉开
+  .fromTo("#b8",  { scaleX: 0 }, { scaleX: 1, duration: .5, ease: "power3.out" }, .8)
+  .fromTo("#t8",  { opacity: 0 }, { opacity: 1, duration: .3 }, .95)
+  .fromTo("#b30", { scaleX: 0 }, { scaleX: 1, duration: .55, ease: "power3.out" }, 1.25)
+  .fromTo("#t30", { opacity: 0 }, { opacity: 1, duration: .3 }, 1.45)
+  .fromTo("#b45", { scaleX: 0 }, { scaleX: 1, duration: .65, ease: "power3.out" }, 1.85)
+  .fromTo("#t45", { opacity: 0 }, { opacity: 1, duration: .3 }, 2.1)
+  // 长定格必须补一条缓推，否则像卡死（immediateRender:false 防止抢帧）
+  .fromTo("#stage", { scale: 1 }, { scale: 1.03, duration: 13, ease: "none", immediateRender: false }, 2.6);
+
+window.__timelines = { s3: tl };
+</script>
+</body>
+</html>
