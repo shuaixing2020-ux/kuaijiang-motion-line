@@ -95,7 +95,7 @@ bash scripts/check_delivery.sh final.mp4 --duration 68 --expect 1080x1920 --at 1
 - 场景骨架依赖 hyperframes 的 clip 属性约定（`data-composition-*` / `data-track-index`）；换别的渲染器要改写宿主与时间轴对接层。
 - `scripts/check_delivery.sh` 的语音窗口检测用固定阈值，BGM 很响时要调 `noise=-34dB`。
 - 「官方素材优先」这条只能靠人判断：脚本不校验素材来源，角标与脚注要自己核。
-- 本仓库不含成片、音乐与字体。Noto Sans SC 等字体请按各自许可自行下载。
+- 本仓库不含成片、音乐与字体。骨架里引用的 `assets/gsap.min.js`（gsap 官网免费版即可）与 Noto Sans SC 字体需自行放入 `assets/`，字体按各自许可使用。
 
 ## 许可
 
