@@ -36,6 +36,18 @@ bash scripts/check_delivery.sh final.mp4 --duration 68
 
 听感是主观项。没有人工听辨就写「待用户复听」，不要把测得的数字说成「听感通过」。
 
+### 无旁白版（卡点动效片）改这四项
+
+没有语音轨，第 3 节换成：
+
+| 检查 | 目标 |
+| --- | --- |
+| BGM 全程有信号 | `silencedetect` 反查不应出现 ≥0.3s 静音（片头淡入段除外） |
+| 整片 | −14 LUFS ±1，真峰值 ≤ −1 dBFS |
+| 弹入对齐拍点 | 逐屏起点与 `cues.json` 误差 ≤0.03s；drop 帧与 boom 屏重合 |
+| 素材无复用 | `python3 scripts/check_material_reuse.py out/compositions/film.html` 通过 |
+| 不压暗 | 抽 3 帧亮场屏，量 `.bgv` 区域平均亮度，与源素材差 ≤10%（证明没加 scrim） |
+
 ## 4. 播放
 
 用真实播放器打开成片文件（不是编辑器时间轴），逐项记录：

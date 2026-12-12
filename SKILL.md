@@ -1,6 +1,6 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效讲解片生产线——把一条科技/产品发布信息做成 60–75 秒 9:16 纯动效讲解片：官方素材截图 + 原生 HTML/CSS/GSAP 数据图形，逐段女声旁白 + 带闪避的 BGM，文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。当用户要做「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「9:16 旁白配 BGM 短片」「视频号短视频文案」，或要复刻 HappyWan 那条讲解片的做法时使用。
+description: 竖屏动效讲解片生产线——把一条科技/产品发布信息做成 60–80 秒 9:16 纯动效片，两种模式：①有人讲（官方素材截图 + 原生 HTML/CSS/GSAP 数据图形 + 逐段女声旁白 + 带闪避的 BGM）；②纯动效卡点（满屏原片不压暗 + 字级弹入 + 大图窗口/转场 + 激昂 BGM 卡拍，无配音无字幕）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。当用户要做「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「9:16 旁白配 BGM 短片」「卡点弹出动效片」「视频号短视频文案」，或要复刻 HappyWan / Astra 恭迎体那类片子的做法时使用。
 ---
 
 # 快讲 · 竖屏动效讲解片生产线
@@ -9,7 +9,16 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 
 ## 什么时候走这条线
 
-用户要一条**有人讲、但有画面**的竖屏短视频，且素材本身是「一个新产品/一次发布/一组参数」。纯口播真人出镜不走这条线；只要画面不要声音不走这条线（去掉第 4–6 步即可）。
+两种模式，开工先定一个：
+
+| 模式 | 特征 | 走哪些步 |
+| --- | --- | --- |
+| **A. 有声讲解片** | 女声旁白 + BGM 闪避，画面图解事实 | 1–7 全走 |
+| **B. 纯动效卡点片** | 无配音、无字幕轨，满屏原片 + 字级弹入 + 激昂 BGM 卡拍 | 1、2、3、5（单轨版）、6、7；画面按 [references/motion-effects.md](references/motion-effects.md) |
+
+用户说「不要口播，只要动效」「文字弹出要卡点」「配 BGM 就行」→ 直接进 B。B 模式不要再问音色，问的是 BPM、drop 位置、素材能不能切片。
+
+用户要一条**有人讲、但有画面**的竖屏短视频，且素材本身是「一个新产品/一次发布/一组参数」→ 走 A。纯口播真人出镜不走这条线。
 
 ## 开工前必须问清的四件事
 
@@ -45,7 +54,16 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 
 用 OpenMotion（或任意 hyperframes 兼容工程）建工程，骨架见 [assets/index-skeleton.html](assets/index-skeleton.html) 与 [assets/scene-skeleton.html](assets/scene-skeleton.html)。写代码前读 [references/scene-authoring.md](references/scene-authoring.md)，那里有 clip 计时契约和四个必踩的坑。
 
-时间轴一律「场景起点 = 对应旁白起点」，场景时长按旁白实际长度给，不要先定时长再塞旁白。
+时间轴一律「场景起点 = 对应旁白起点」，场景时长按旁白实际长度给，不要先定时长再塞旁白。B 模式没有旁白，时间轴改为「场景起点 = 卡点」，先定 BPM 与 drop 帧再排屏，见 [references/motion-effects.md](references/motion-effects.md)。
+
+**B 模式（纯动效卡点）的六件事**，做不对用户第一句就是「太黑 / 字太土」：
+
+1. **满屏不压暗**：底片 opacity 1、无 scrim；可读性靠描边 + 多层 text-shadow 解决，不用全屏滤色。
+2. **字级弹入**：每字一个 `span.ch`，`stagger .055s`，`ease: back.out`；关键词叠 `span.kw` 单独着色。
+3. **字号自动收缩**：按最长行算，一屏 ≤3 行，最小不低于 64px。用 `scripts/split_text.py --fit`。
+4. **三色封顶**：每屏一个 accent（ember/cyan/gold），只染关键词。
+5. **镜头要有层次**：大图窗口（圆角 + 四角 HUD + 扫描线）、缩放回原位、抓取式入画、drop 帧 boom 双行大字。
+6. **素材切片去重**：每屏一段独立 mp4（`ffmpeg -ss -t -an -crf 19`），上线前跑 `scripts/check_material_reuse.py`。
 
 ### 4. 配音：一条音色，七段情绪
 
@@ -89,12 +107,18 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 8. **AI 画面与数字人，前 5 秒必须标「AI 生成」**：这是平台硬规定，不是风格选择；片尾角标替代不了它，不标会限流下架。
 9. **口播稿零导流**：不出现「加微信」「扫码」「私信我」「评论区扣 1」，联系方式只放主页；也不写「点赞过千更新」这类诱导。
 10. **一条只讲一件事**：30–90 秒是甜区；超过 90 秒每 20–30 秒必须补一个可存物，否则长片只吃到前 3 秒留存那一档。
+11. **不许全屏压暗素材**：`.bgv{opacity:.3}` + scrim + 上下 fade + 调色层叠五层，原片就废了。要么挑暗底素材，要么在文字气泡上做局部半透明底。
+12. **一条片子不许把同一段视频用两遍**：用户会直接说「怎么又是这个」。切片，每屏一段；`scripts/check_material_reuse.py` 是闸门。
+13. **`fromTo` 的 from 值在 paused 时间轴创建时就渲染**：扫描线/闪白这类"从可见到不可见"的补间，必须拆成 `tl.set(hidden)` + `tl.to(visible)` + `tl.to(hidden)`，否则它会从 0 秒常驻。
+14. **`radial-gradient` 光晕不要超过 20 个**（29 屏各加一个就会中招）：采集层前半段直接发黑，lint 报 `composition_heavy_overlay_count_high`。改用线性渐变或靠 `text-shadow` 发光。
+15. **负 `z-index` 会消失**：文字层一律正向 `z-index: 1/2/3` 叠，不要 `-1`。
 
 ## 目录
 
 - [references/script-structure.md](references/script-structure.md) — 钩子/三刀/金句的写法与字形规范
 - [references/wechat-channels.md](references/wechat-channels.md) — 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问
 - [references/scene-authoring.md](references/scene-authoring.md) — clip 计时契约、补间规范、安全区
+- [references/motion-effects.md](references/motion-effects.md) — **B 模式**：满屏不压暗、字级弹入、自动字号、三色着色、大图窗口/抓取转场、卡点 boom、素材切片去重、三个引擎级坑
 - [references/voiceover.md](references/voiceover.md) — 音色锚、情绪指令、响度归一与时长权衡
 - [references/bgm.md](references/bgm.md) — BGM 生成与闪避参数
 - [references/qa.md](references/qa.md) — 验收清单与常见故障对照表
@@ -103,4 +127,6 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 - `scripts/normalize_lufs.py` — 批量响度归一化
 - `scripts/build_audio_bed.py` — BGM 闪避 + 母带试混
 - `scripts/check_delivery.sh` — 黑场/响度/语音窗口体检
+- `scripts/split_text.py` — 文案→字级 span（关键词叠 kw）+ 自动字号
+- `scripts/check_material_reuse.py` — 素材复用闸门（同一 src 出现 >1 次报错）
 - `assets/index-skeleton.html`、`assets/scene-skeleton.html` — 可直接改的骨架

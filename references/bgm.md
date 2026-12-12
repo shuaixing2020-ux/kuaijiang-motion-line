@@ -77,3 +77,32 @@ python3 scripts/build_audio_bed.py \
 ```
 
 输出 `bgm_ducked.wav`（只含 BGM，进工程当独立音轨，方便以后单独调）和 `preview_mix.wav`（母带，用来先量一遍整片响度再导出）。
+
+## 无旁白版（B 模式：卡点动效片）
+
+没有旁白就不用闪避，**BGM 就是唯一的声音，要顶起来**：
+
+```sh
+ffmpeg -i bgm_raw.wav -filter_complex "
+[0:a]aresample=48000,highpass=f=38,
+     equalizer=f=60:t=q:w=0.7:g=2.5,
+     equalizer=f=2600:t=q:w=1.0:g=1.5,
+     acompressor=threshold=0.25:ratio=3:attack=8:release=180,
+     apad,atrim=0:$DUR,
+     afade=t=in:st=0:d=1.2,afade=t=out:st=$((DUR-3)):d=3,
+     alimiter=limit=0.82:attack=2:release=50:level=false
+" -c:a aac -b:a 192k bgm_master.m4a
+```
+
+与有声版的三处不同：
+
+| 项 | 有声版 | 无旁白版 |
+| --- | --- | --- |
+| 目标响度 | −16 LUFS（人声为主） | **−14 LUFS**，真峰值 ≤ −1 dB |
+| 中频 | 2.2 kHz −3 dB 让人声 | 不挖，反而在 2.6 kHz 微抬 1.5 dB 提"炸感" |
+| 低频 | 高通 90 Hz | 高通 38 Hz + 60 Hz +2.5 dB，手机外放才有"砸"的感觉 |
+
+另外两件事：
+
+- **先有 drop 再排画面**：drop 帧用波形峰值定（`ffmpeg -af astats` 或直接看 `showwavespic`），写进 `cues.json`，boom 屏卡死在它上面，误差 ≤0.03s。
+- **弹入密集段不要加鼓点填充**：字幕连弹时靠画面本身给节奏，音乐再加 fill 会糊成一团。
