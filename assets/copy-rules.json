@@ -1,0 +1,69 @@
+{
+  "$schema": "copy-rules/v1",
+  "platform": "wechat_channels",
+  "version": "2026-12",
+  "basis": "行业实测口径，非官方公布；仅 redlines 一节为平台硬性规定",
+  "weight_order": ["collect", "rewatch", "core_fans", "share", "comment", "like", "first3s", "completion"],
+  "duration": {
+    "sweet_spot_sec": [30, 90],
+    "long_form_rule": ">90s 每 20-30 秒必须有一个可存物",
+    "max_sec_before_alert": 180
+  },
+  "hook": {
+    "window_sec": 3,
+    "max_chars": 24,
+    "ban_openers": ["大家好", "我是", "今天我们来聊", "话不多说", "废话不多说", "hello", "哈喽", "各位", "朋友们"],
+    "patterns": ["对标式：好家伙，X 的对手来了", "反常识式：所有人都以为它只会 A，结果它开始 B", "代价式：以后补这一帧，得花多少钱"]
+  },
+  "required_elements": {
+    "saveable_card": {
+      "required": true,
+      "position_ratio": [0.35, 0.75],
+      "forms": ["清单", "判据", "参数对照", "三步法", "公式", "模板", "对照表"],
+      "note": "必须能整屏截图；不许只在结尾喊「记得收藏」"
+    },
+    "share_reason": {
+      "required": true,
+      "must_be_named": true,
+      "template": "转给那个总在纠结{具体痛点}的人",
+      "ban": ["欢迎咨询", "私信我", "评论区扣 1", "关注我"]
+    },
+    "comment_prompt": {
+      "required": true,
+      "min_chars": 12,
+      "rule": "给两边立场，能写出 8 个字以上观点",
+      "ban": ["你觉得呢", "666", "来了", "哈哈"]
+    },
+    "series_anchor": {
+      "required": true,
+      "rule": "固定赛道词 + 人设 + 系列编号（第 N 期）+ 下一条预告"
+    }
+  },
+  "aigc_label": {
+    "required_when": ["数字人", "口播形象", "AI 生成画面", "文生图", "文生视频"],
+    "position": "前 5 秒必须可见",
+    "text": "AI 生成",
+    "note": "不标会限流，重则下架；片尾角标不能替代前 5 秒标注"
+  },
+  "redlines": [
+    { "id": "repost", "desc": "搬运转载、简单混剪、一套脚本换脸换背景连发 3 条以上", "action": "锁小流量池" },
+    { "id": "aigc_unlabeled", "desc": "AI 画面或数字人前 5 秒未标 AI 生成", "action": "限流/下架" },
+    { "id": "fake_engagement", "desc": "刷赞刷评刷转发、点赞过千更新等诱导", "action": "长期权重受伤" },
+    { "id": "hype", "desc": "夸大收益、煽焦虑", "action": "踩线限流" },
+    { "id": "offsite", "desc": "口播加微信、扫码、私信我、往站外拽", "action": "切公域流量" },
+    { "id": "fake_live_badge", "desc": "直播间贴假销量、假官方标识（热卖×53、仅限今天）", "action": "减少推荐至封号" }
+  ],
+  "redline_phrases": [
+    "月入十万", "月入过万", "轻松暴富", "躺赚", "稳赚", "零成本暴利", "财富自由",
+    "再不学就完了", "最后一批", "错过就没有", "仅限今天", "最后三天", "史上最低",
+    "官方认证", "官方监察中", "内部渠道", "包过", "保过",
+    "加微信", "加我微信", "私信我", "扫码加", "扫码进群", "评论区扣 1", "扣 1 领"
+  ],
+  "anti_patterns": [
+    "科普腔：据了解、该模型在多项指标上表现优异",
+    "空话：赋能创作者的全新范式",
+    "无效 CTA：记得点赞收藏、欢迎咨询",
+    "一屏放完整一段话",
+    "纯时效：今天刚发、刚刚上线占满全片"
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效讲解片生产线——把一条科技/产品发布信息做成 60–75 秒 9:16 纯动效讲解片：官方素材截图 + 原生 HTML/CSS/GSAP 数据图形，逐段女声旁白 + 带闪避的 BGM，导出后按技术/画面/声音三项验收。当用户要做「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「9:16 旁白配 BGM 短片」，或要复刻 HappyWan 那条讲解片的做法时使用。
+description: 竖屏动效讲解片生产线——把一条科技/产品发布信息做成 60–75 秒 9:16 纯动效讲解片：官方素材截图 + 原生 HTML/CSS/GSAP 数据图形，逐段女声旁白 + 带闪避的 BGM，文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。当用户要做「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「9:16 旁白配 BGM 短片」「视频号短视频文案」，或要复刻 HappyWan 那条讲解片的做法时使用。
 ---
 
 # 快讲 · 竖屏动效讲解片生产线
@@ -24,12 +24,14 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 
 ### 1. 文案：先写钩子，再排三刀
 
-按 [references/script-structure.md](references/script-structure.md)。硬规则：
+按 [references/script-structure.md](references/script-structure.md)，并按 [references/wechat-channels.md](references/wechat-channels.md) 的平台机制收口。硬规则：
 
-- 第一句必须是钩子，且点名对手或痛点（「好家伙，X 的对手来了」这种句式可用但不限于此）。
+- 第一句必须是钩子，且点名对手或痛点（「好家伙，X 的对手来了」这种句式可用但不限于此）。**不许客套开场**。
 - 中间用三个可量化的「刀口」推进，每个刀口配一个图形（对比条 / 计数格 / 价格尺）。
 - 不要科普腔。每条不超过两行字，一屏一个信息。
 - 结尾一句金句 + 一个开放提问，最后一行小字放数据来源。
+- **平台加挂两件物**：中段一张能整屏截图的可收藏卡片（清单/判据/对照表），结尾一句具名转发理由（`转给那个总在纠结 X 的人`）。收藏与转发是视频号现权重的前两名，少一件这条片子就吃亏。
+- **写完跑闸门**：`python3 scripts/lint_copy.py 文案表.md`，红线 0 才能进画面。词表在 `assets/copy-rules.json`，可改。
 
 产出：逐场景文案表（场景号 / 屏幕文字 / 旁白文案 / 需要的图形）。
 
@@ -83,14 +85,21 @@ description: 竖屏动效讲解片生产线——把一条科技/产品发布信
 4. **补间选择器写完就核一次类名**（`.s3-b1` 写成 `.s3-bar1` 这种错不会报错，只会让柱状图一开场就是满格）。
 5. **长定格超过 5 秒就补一条极缓推近**（1 → 1.03，`ease: "none"`），否则观众以为片子卡了。
 6. **不要用渲染器自带的 render 子命令做交付**，用它导出或走工程自带导出链路；本地只做低分辨率抽帧自检。
+7. **前 3 秒不许客套**：没有「大家好」「我是」「话不多说」，开口就是结论、冲突或代价；自我介绍只放片尾。
+8. **AI 画面与数字人，前 5 秒必须标「AI 生成」**：这是平台硬规定，不是风格选择；片尾角标替代不了它，不标会限流下架。
+9. **口播稿零导流**：不出现「加微信」「扫码」「私信我」「评论区扣 1」，联系方式只放主页；也不写「点赞过千更新」这类诱导。
+10. **一条只讲一件事**：30–90 秒是甜区；超过 90 秒每 20–30 秒必须补一个可存物，否则长片只吃到前 3 秒留存那一档。
 
 ## 目录
 
 - [references/script-structure.md](references/script-structure.md) — 钩子/三刀/金句的写法与字形规范
+- [references/wechat-channels.md](references/wechat-channels.md) — 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问
 - [references/scene-authoring.md](references/scene-authoring.md) — clip 计时契约、补间规范、安全区
 - [references/voiceover.md](references/voiceover.md) — 音色锚、情绪指令、响度归一与时长权衡
 - [references/bgm.md](references/bgm.md) — BGM 生成与闪避参数
 - [references/qa.md](references/qa.md) — 验收清单与常见故障对照表
+- `assets/copy-rules.json` — 结构化文案规则（权重顺序、必挂元素、红线词表）
+- `scripts/lint_copy.py` — 文案闸门：红线词/客套开头/可存物/转发理由/评论钩子/AI 标注
 - `scripts/normalize_lufs.py` — 批量响度归一化
 - `scripts/build_audio_bed.py` — BGM 闪避 + 母带试混
 - `scripts/check_delivery.sh` — 黑场/响度/语音窗口体检

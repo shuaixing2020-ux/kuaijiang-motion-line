@@ -41,7 +41,7 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 
 ```
 1. 问清四件事   比例时长 / 声音方案 / 素材权限 / 事实口径
-2. 写文案       钩子 → 三刀 → 换赛道 → 金句（逐场景表）
+2. 写文案       钩子 → 三刀 → 换赛道 → 金句（逐场景表），过 lint_copy.py 闸门
 3. 抓官方素材   官网原图、官方样片；每条数字留 URL
 4. 搭场景       一个宿主 + N 个场景，原生 HTML/CSS/GSAP
 5. 生成旁白     一段一个文件，A2A 锚音色，归一 −16 LUFS
@@ -54,10 +54,13 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | 文件 | 内容 |
 | --- | --- |
 | [references/script-structure.md](references/script-structure.md) | 七段骨架、句式、1080×1920 文字安全区、文案表模板、反例 |
+| [references/wechat-channels.md](references/wechat-channels.md) | 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问 |
 | [references/scene-authoring.md](references/scene-authoring.md) | clip 属性契约、六个必踩的坑、字体本地化、抽帧自检 |
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
 | [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、电平目标 |
 | [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、交付记录模板 |
+| `assets/copy-rules.json` | 结构化文案规则：权重顺序、必挂元素、红线词表、AI 标注规格 |
+| `scripts/lint_copy.py` | 文案闸门：红线词、客套开头、可存物、转发理由、评论钩子、AI 标注 |
 | `scripts/normalize_lufs.py` | 批量归一化 + 段间密度体检 |
 | `scripts/build_audio_bed.py` | 旁白床 + BGM 对齐/闪避/试混一条命令 |
 | `scripts/check_delivery.sh` | 黑场、响度、语音窗口、抽帧联系表 |

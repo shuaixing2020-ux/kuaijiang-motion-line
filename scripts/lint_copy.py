@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""文案自检：把视频号规则落成可执行的闸门。
+
+用法:
+    python3 lint_copy.py 文案表.md
+    python3 lint_copy.py 文案表.md --json
+    python3 lint_copy.py 口播稿.txt --duration 68 --aigc
+
+检查项（ERROR 会让脚本以 1 退出，WARN 只提示）:
+    红线词 / 客套开头 / 钩子长度 / 时长甜区 / 可存物有无与位置
+    / 具名转发理由 / 评论钩子 / 系列锚 / AI 生成标注
+
+规则来自 assets/copy-rules.json，可用 --rules 换一份。
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_RULES = os.path.join(HERE, "..", "assets", "copy-rules.json")
+
+
+def load_rules(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def narration_of(raw):
+    """从 markdown 文案表里抽出旁白列；抽不出就当普通文本。"""
+    rows = [ln for ln in raw.splitlines() if ln.count("|") >= 3]
+    if len(rows) >= 3:
+        cells = []
+        for ln in rows:
+            parts = [p.strip() for p in ln.strip().strip("|").split("|")]
+            if len(parts) >= 3 and not set(parts[0]) <= set("-: "):
+                cells.append(parts[-1])
+        if cells:
+            return "。".join(c for c in cells if c)
+    return raw
+
+
+def sentences(text):
+    out = [s.strip() for s in re.split(r"[。！？\n]+", text) if s.strip()]
+    return out
+
+
+def find_phrases(text, phrases):
+    hits = []
+    for p in phrases:
+        for m in re.finditer(re.escape(p), text):
+            hits.append((p, m.start()))
+    return hits
+
+
+def check(args):
+    rules = load_rules(args.rules)
+    raw = read_text(args.file)
+    body = narration_of(raw)
+    sents = sentences(body)
+    chars = len(re.sub(r"\s", "", body))
+    est = chars / 4.2
+    if args.duration:
+        est = args.duration
+
+    findings = []
+
+    def add(level, code, msg):
+        findings.append({"level": level, "code": code, "msg": msg})
+
+    # 1 红线词
+    for phrase, pos in find_phrases(body, rules.get("redline_phrases", [])):
+        add("ERROR", "redline", "命中红线词「%s」（第 %d 字附近）" % (phrase, pos))
+
+    # 2 客套开头
+    first = sents[0] if sents else ""
+    hook = rules.get("hook", {})
+    for bad in hook.get("ban_openers", []):
+        if first.lower().startswith(bad.lower()):
+            add("ERROR", "hook_opener", "第一句是客套「%s」，前 3 秒会被划走" % bad)
+            break
+    if len(first) > hook.get("max_chars", 24):
+        add("WARN", "hook_len", "首句 %d 字，超过 %d 字，钩子会拖" % (len(first), hook["max_chars"]))
+    if not first:
+        add("ERROR", "hook_missing", "没读到第一句")
+
+    # 3 时长与长片锚点
+    lo, hi = rules["duration"]["sweet_spot_sec"]
+    if est < lo:
+        add("INFO", "duration", "估算 %.0fs，短于 %ds 甜区下沿" % (est, lo))
+    if est > hi:
+        need = max(1, int(est // 25))
+        add("WARN", "duration_long", "估算 %.0fs，长片需 ≥%d 个可存物（每 20–30s 一个）" % (est, need))
+
+    # 4 可存物
+    sc = rules["required_elements"]["saveable_card"]
+    forms = sc["forms"]
+    hits = [(f, body.find(f)) for f in forms if body.find(f) >= 0]
+    if not hits:
+        add("WARN", "saveable_missing", "没找到可收藏卡片（清单/判据/对照表/三步法）——收藏权重最高")
+    else:
+        pos = min(p for _, p in hits) / max(1, len(body))
+        r0, r1 = sc["position_ratio"]
+        if not (r0 <= pos <= r1):
+            add("INFO", "saveable_pos", "可存物出现在全片 %.0f%% 处，建议落在 %d%%–%d%%" % (pos * 100, r0 * 100, r1 * 100))
+
+    # 5 转发理由
+    sr = rules["required_elements"]["share_reason"]
+    named = re.search(r"(转给|发给|分享给)[^。！？\n]{2,20}", body)
+    if not named:
+        add("WARN", "share_missing", "没有具名转发理由，转发权重吃亏")
+    banned_cta = [b for b in sr.get("ban", []) if b in body]
+    if banned_cta and not named:
+        add("ERROR", "cta_banned", "只有无效 CTA（%s），没有「转给谁」" % "、".join(banned_cta))
+
+    # 6 评论钩子
+    cp = rules["required_elements"]["comment_prompt"]
+    qs = [s for s in sents if s.endswith("?") or "？" in s]
+    qs = [s for s in sents if "？" in s or "?" in s]
+    ok_q = [q for q in qs if len(q) >= cp["min_chars"]]
+    if not ok_q:
+        add("WARN", "comment_prompt", "结尾提问不足 %d 字或缺失，逼不出 8 字以上观点" % cp["min_chars"])
+    for b in cp.get("ban", []):
+        if b in body:
+            add("WARN", "comment_ban", "出现无效提问「%s」" % b)
+
+    # 7 系列锚
+    sa = rules["required_elements"]["series_anchor"]
+    if not re.search(r"第\s*\d+\s*期|下一个|下一条|上期|系列", body) and sa.get("required"):
+        add("WARN", "series_anchor", "没有系列编号/下一条预告，回头再看权重吃亏")
+
+    # 8 AI 生成标注
+    label = rules["aigc_label"]
+    trigger = any(k in raw for k in label["required_when"]) or args.aigc
+    if trigger and label["text"] not in raw:
+        add("ERROR", "aigc_label", "含数字人/AI 画面但缺「%s」标注（前 5 秒必须有）" % label["text"])
+
+    # 9 反模式
+    for pat in rules.get("anti_patterns", []):
+        key = pat.split("：")[-1].split("、")[0]
+        if key and len(key) >= 3 and key in body:
+            add("WARN", "anti_pattern", "疑似反模式：%s" % pat)
+
+    return findings, {"chars": chars, "est_sec": round(est, 1), "sentences": len(sents)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--rules", default=DEFAULT_RULES)
+    ap.add_argument("--duration", type=float, default=0, help="已知成片时长（秒），跳过字数估算")
+    ap.add_argument("--aigc", action="store_true", help="强制要求 AI 生成标注")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+
+    findings, meta = check(args)
+    errors = [f for f in findings if f["level"] == "ERROR"]
+    warns = [f for f in findings if f["level"] == "WARN"]
+
+    if args.json:
+        print(json.dumps({"meta": meta, "findings": findings}, ensure_ascii=False, indent=2))
+    else:
+        print("== 文案自检：%s ==" % os.path.basename(args.file))
+        print("字数 %d · 估算 %.1fs · 句数 %d" % (meta["chars"], meta["est_sec"], meta["sentences"]))
+        if not findings:
+            print("✔ 全过（红线 0 / 警告 0）")
+        for f in findings:
+            mark = {"ERROR": "✘", "WARN": "!", "INFO": "·"}[f["level"]]
+            print("%s [%s] %s" % (mark, f["code"], f["msg"]))
+        print("—— 红线 %d 条，警告 %d 条" % (len(errors), len(warns)))
+
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()
