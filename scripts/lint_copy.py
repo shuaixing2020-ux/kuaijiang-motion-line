@@ -119,15 +119,16 @@ def check(args):
     if banned_cta and not named:
         add("ERROR", "cta_banned", "只有无效 CTA（%s），没有「转给谁」" % "、".join(banned_cta))
 
-    # 6 评论钩子
+    # 6 评论钩子（看末尾两行：字幕片常把一个提问拆成两屏）
     cp = rules["required_elements"]["comment_prompt"]
-    qs = [s for s in sents if s.endswith("?") or "？" in s]
-    qs = [s for s in sents if "？" in s or "?" in s]
-    ok_q = [q for q in qs if len(q) >= cp["min_chars"]]
-    if not ok_q:
-        add("WARN", "comment_prompt", "结尾提问不足 %d 字或缺失，逼不出 8 字以上观点" % cp["min_chars"])
+    lines = [ln.strip() for ln in re.split(r"[\n]+", body) if ln.strip()]
+    tail = " ".join(lines[-2:]) if lines else ""
+    has_q = ("？" in tail) or ("?" in tail)
+    if not has_q or len(tail) < cp["min_chars"]:
+        add("WARN", "comment_prompt", "结尾提问不足 %d 字或不带问号，逼不出 8 字以上观点" % cp["min_chars"])
     for b in cp.get("ban", []):
-        if b in body:
+        # 只有当整行就是这句废话时才判负，避免「AI 来了」误伤「来了」
+        if any(ln.strip("。！？,. ") == b for ln in lines):
             add("WARN", "comment_ban", "出现无效提问「%s」" % b)
 
     # 7 系列锚
