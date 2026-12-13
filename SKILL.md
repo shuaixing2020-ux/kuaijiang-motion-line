@@ -56,6 +56,8 @@ P21 MUST 每个切点交代「从哪来」：爆点/整屏位移/甩镜/抓取�
 P22 MUST 字效进场后补落定动作（余震/余波/呼吸/高光扫），字不能落到位就静止
 P23 MUST 字效起点 = 切点 + 0.10~0.12 s，让转场先收干净再出字
 P24 MUST 多屏编排 ≥3 处画中画，且画中画与主屏不同源
+P25 MUST 立体切片转场在同一集里换轴换向（上/右/下/左），不得六次同向
+P26 MUST 讲开源项目的屏，画面必须是该项目真实在做的事，并在屏内脚注出处与星数
 ```
 
 ## RULES
@@ -160,6 +162,17 @@ RULE R21 上层滑走
     WHEN 转场需要两屏同向位移
     THEN 新屏先 opacity:1 铺满，只让旧屏 zIndex:4 后位移退出
     MUST_NOT 双屏反向移动（会露黑缝）
+
+RULE R22 3D 翻片
+    WHEN 屏做 rotateX/rotateY 翻入
+    THEN 不复位 transformPerspective，只复位 transformOrigin
+    MUST 视频 data-start 比屏起点早 0.5s（data-duration = d+0.55）
+    WHY 否则翻片到位那一刻是黑帧
+
+RULE R23 画中画时长
+    WHEN 屏内有画中画
+    THEN data-duration ≥ 屏时长 + 0.4
+    MUST 位置避开该布局的文字带（band 206–500 / hero 760–1100 / card 470–1430）
 ```
 
 ## FLOW
@@ -206,7 +219,7 @@ KNOWLEDGE K05 references/text-motion-library.md   12 套字效 + 轮换纪律
 KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响度归一
 KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
 KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
-KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 8 种逐屏机制、落定动作、逐屏转场的坑、开源对照（482/90+）
+KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏机制（含 3D 立体切片四变体）、立体旋转画中画、素材剧情对应表、逐屏转场的坑、开源对照（482/90+）
 ```
 
 ## 模式差异

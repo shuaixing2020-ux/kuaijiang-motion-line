@@ -129,6 +129,81 @@ tl.set("#s03",{clipPath:"circle(980px at 540px 1190px)"}, tn+.44);   // 复位�
 
 B3 的 `duration` 必须让 `2×duration` 落在屏时长内（1.3 s 会把总时长顶出去，1.0 s 安全）。
 
+
+### M9 立体切片（3D 翻片 + 六条切带，四种方向轮换）
+
+比 M2 位移更有"立体感"：整屏当成一张卡片绕轴翻进来，同时六条彩色切带依次翻开，形成"这一屏是从上面/右边翻过来的"的交代。**同一集里要换轴换向**，否则六次都一样。
+
+```js
+// variant: 3=上方翻落 9=右侧翻入 12=下方翻起 16=左侧翻入
+tl.set("#s03",{zIndex:3}, tn-0.30);
+tl.to ("#s03",{scale:.90,opacity:0,duration:.30,ease:"power2.in"}, tn-0.30);
+tl.set("#s04",{opacity:1,rotateX:-86,scale:1.10,transformPerspective:1500,transformOrigin:"50% 0%"}, tn-0.32);
+tl.to ("#s04",{rotateX:0,scale:1,duration:.42,ease:"power3.out"}, tn-0.32);
+tl.set("#s04",{transformOrigin:"50% 50%"}, tn+0.12);      // 只复位 origin
+for (let k=0;k<6;k++){
+  tl.set(`#slice i:nth-child(${k+1})`,{opacity:.88,rotateX:-94,y:-34}, tn-0.26+0.022*k);
+  tl.to (`#slice i:nth-child(${k+1})`,{rotateX:0,y:0,opacity:0,duration:.26,ease:"power2.out"}, tn-0.26+0.022*k);
+}
+```
+
+切带层（六条 322px 高的斜向渐变，`top: 320*k`）：
+
+```css
+#slice{position:absolute;inset:0;z-index:8;pointer-events:none;perspective:1100px}
+#slice i{position:absolute;left:0;width:1080px;height:322px;opacity:0;transform-origin:50% 0%;
+  background:linear-gradient(90deg,rgba(255,46,147,0),rgba(255,46,147,.88) 32%,rgba(139,43,255,.9) 62%,rgba(0,229,255,0))}
+```
+
+要点：
+- **`transformPerspective` 不要复位成 0**，写 `perspective(0px)` 会让该屏后续渲染异常；只复位 `transformOrigin`。
+- Y 轴变体把切带改成竖条：宽 180px、`rotateY:94`、`x:34`。
+- 新屏的视频 `data-start` 要比屏起点**早 0.5 s**（`max(0, t-0.55)`，`data-duration = d+0.55`），否则翻片到位那一刻还在黑帧。
+- 翻片期间旧屏 `scale:.90 + opacity:0` 先退后场，不要只淡出（只淡出会露出黑底）。
+
+### 立体旋转画中画（按需，不是每屏都要）
+
+用户说"画中画要大、但不要每个转场都加"时，用 `rotateY` 翻入，尺寸 420–500px 宽，落在文字块的空边区。
+
+```html
+<div class="pip3d" id="p3-s06" style="left:686px;top:1180px;width:470px;height:264px">
+  <video src="..." data-start="9.6" data-duration="5.5" muted playsinline preload="auto"></video>
+</div>
+```
+
+```css
+.pip3d{position:absolute;z-index:2;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.62);
+  box-shadow:0 30px 74px rgba(0,0,0,.62);background:#120614}
+.pip3d::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(158deg,rgba(255,255,255,.24),rgba(255,255,255,0) 46%)}
+```
+
+```js
+const side = px < 540 ? -1 : 1;                     // 贴哪边就从哪边翻进来
+tl.set(SEL,{opacity:0,rotateY:-86*side,x:200*side,transformPerspective:1400,
+            transformOrigin:(side<0?"left":"right")+" center"}, t+0.32);
+tl.to (SEL,{opacity:1,rotateY:0,x:0,duration:.50,ease:"power3.out"}, t+0.32);
+if (dur > 2.3) tl.to(SEL,{rotateY:9*side,duration:.55,ease:"sine.inOut",yoyo:true,repeat:1}, t+1.02);
+```
+
+纪律：
+- 画中画的 `data-duration` 要覆盖整屏（`d+0.4`），否则片尾留一个空边框。
+- 位置必须避开文字块（band 屏文字在 206–500，hero 屏 760–1100，card 屏 470–1430）。
+- 画中画内容与主屏必须不同源；同源会被当成"叠错了"。
+
+### 素材剧情关联（"偷师"类片子的硬要求）
+
+讲开源项目时，画面必须是"该项目真实在做的事"，不能随便配一段抽象实拍：
+
+| 口播 | 画面 |
+| --- | --- |
+| LosslessCut 无损切 | 时间轴上一条切割线 + 时间码（`04:20:00 - 01:14:00`） |
+| auto-editor 一条命令 | 鼠标在调色/时间轴界面上操作 |
+| Shotcut / Blender 免费多轨 | 剪辑师坐在多屏前 |
+| "招式全偷过来了" | 剪辑室全景 |
+
+素材页脚注写明出处与星数（`MIT 开源 · 无损剪切`、`GitHub stars 46.9k`），口播里的数字才能核。
+
 ### 逐屏转场的坑（都踩过）
 
 | 现象 | 原因 | 修法 |
@@ -140,6 +215,9 @@ B3 的 `duration` 必须让 `2×duration` 落在屏时长内（1.3 s 会把总�
 | 转场顶部/底部有亮条残留 | `#hand` 只做了 `to(opacity)` 没 `set` 复位 | 末尾 `tl.to(#hand,{opacity:0,duration:.10})` |
 | 字比画面晚半拍才出现 | 字效与转场同帧启动被打断 | 字效起点 = 切点 + .10~.12 s |
 | lint 报 `gsap_non_transform_motion` | tween 了 `left/top` | 形变层一律用 `x/y/width/height`，`width/height` 可 tween |
+| 3D 翻片到位后整屏错位/发黑 | `transformPerspective:0` 复位 | 只复位 `transformOrigin`，perspective 留着 |
+| 翻片到位那一刻是黑帧 | 视频 `data-start` = 屏起点 | 提前 0.5 s：`max(0,t-0.55)`、`data-duration=d+0.55` |
+| 画中画片尾留空框 | `data-duration` 短于屏时长 | `d+0.4` |
 
 ### 蒙太奇纪律
 
