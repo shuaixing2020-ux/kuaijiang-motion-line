@@ -52,6 +52,10 @@ P17 MUST 开场三屏炸裂：认知否定 → 三连否定 → 反转揭晓，6
 P18 MUST 重点词重音：数字与反转词字号 ≥1.4 倍或换色，配音同步重读
 P19 MUST 情绪剧变只放指定的一小段（≤3 秒），前后保持单一情绪，别全片飘
 P20 MUST 口径可核：口播说「50+ 底片 / 100+ 字效 / 482 转场」时，工程内实际 ≥8 段底片、18 套字效、3 类转场
+P21 MUST 每个切点交代「从哪来」：爆点/整屏位移/甩镜/抓取入画/撕裂/字心 iris/宫格/情绪条拉满，八选一，相邻切点不重复
+P22 MUST 字效进场后补落定动作（余震/余波/呼吸/高光扫），字不能落到位就静止
+P23 MUST 字效起点 = 切点 + 0.10~0.12 s，让转场先收干净再出字
+P24 MUST 多屏编排 ≥3 处画中画，且画中画与主屏不同源
 ```
 
 ## RULES
@@ -140,6 +144,22 @@ RULE R17 渲染自检
 RULE R18 转场层序
     WHEN 有常驻转场层
     THEN 屏幕 3 / 文字 4 / HUD 6 / 转场 8–9，只用正值
+
+RULE R19 逐屏转场
+    WHEN 用逐屏机制替代常驻转场层
+    THEN trans() 入口先把 ps/ns 拼成 "#sXX"，再按机制分支
+    MUST_NOT 只改 zIndex 不改 opacity（会多屏叠加成灰雾）
+    VERIFY probe_timeline.cjs 每个抽样时刻只有一个屏幕可见
+
+RULE R20 clip 补间
+    WHEN 对屏或元素 tween clip-path circle
+    THEN 半径与圆心全用 px，禁用 % 与 px 混写
+    WHY 混写时 GSAP 不补间、直接跳终值
+
+RULE R21 上层滑走
+    WHEN 转场需要两屏同向位移
+    THEN 新屏先 opacity:1 铺满，只让旧屏 zIndex:4 后位移退出
+    MUST_NOT 双屏反向移动（会露黑缝）
 ```
 
 ## FLOW
@@ -186,7 +206,7 @@ KNOWLEDGE K05 references/text-motion-library.md   12 套字效 + 轮换纪律
 KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响度归一
 KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
 KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
-KNOWLEDGE K09 references/transition-recipes.md    3 类转场层写法、闭合纪律、开源对照（482/90+）
+KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 8 种逐屏机制、落定动作、逐屏转场的坑、开源对照（482/90+）
 ```
 
 ## 模式差异
@@ -211,3 +231,6 @@ KNOWLEDGE K09 references/transition-recipes.md    3 类转场层写法、闭合�
 7. 字效名写错不会报错，只会让 `window.__timelines` 消失——lint 过了也要跑 probe（R12/R17）。
 8. 转场遮罩扩了不收，整片就是一张纯色海报（R14）。
 9. 一屏多行必做字号递减，否则第二行比第一行还宽（R16）。
+10. `trans()` 里选择器漏 `#`，GSAP 不报错、转场全失效（R19）。
+11. `clip-path` 半径写 `%` 就跳终值，必须 px（R20）。
+12. 转场用的 `#hand` 形变层末尾必须淡出，否则亮点留一整集（R14）。
