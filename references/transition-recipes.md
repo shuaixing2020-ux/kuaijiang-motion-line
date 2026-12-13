@@ -191,6 +191,39 @@ if (dur > 2.3) tl.to(SEL,{rotateY:9*side,duration:.55,ease:"sine.inOut",yoyo:tru
 - 位置必须避开文字块（band 屏文字在 206–500，hero 屏 760–1100，card 屏 470–1430）。
 - 画中画内容与主屏必须不同源；同源会被当成"叠错了"。
 
+
+### 画中画换位对转（多卡不固定）
+
+一屏放 2 张卡，屏中段换位并各转一圈，观众会觉得"卡片是活的"。单卡则走"漂移 + 三段尺度切换"。
+
+```js
+// 入场：逐张 3D 翻入（0.11s 错峰）
+tl.set('#p3-s06-0',{opacity:0,rotateY:-86,x:-220,transformPerspective:1400,transformOrigin:"left center"}, te);
+tl.to ('#p3-s06-0',{opacity:1,rotateY:0,x:0,duration:.52,ease:"power3.out"}, te);
+// 漂移：整数次往返，结束正好回 y:0（不要用 repeat:-1，换位时会打架）
+tl.to('#p3-s06-0',{y:28,duration:.45,ease:"sine.inOut",yoyo:true,repeat:1}, t0);
+// 换位对转：一张缩小让路、一张放大抢戏，各转 180 后再补到 360 回正
+tl.set('#p3-s06-1',{zIndex:3}, tS-.03);
+tl.to ('#p3-s06-0',{x:534,y:250,rotate:180,scale:.92,duration:.68,ease:"power3.inOut"}, tS);
+tl.to ('#p3-s06-1',{x:-534,y:-250,rotate:-180,scale:1.10,duration:.68,ease:"power3.inOut"}, tS);
+tl.to ('#p3-s06-0',{rotate:360,duration:.42,ease:"power3.out"}, tS+.68);
+tl.to ('#p3-s06-1',{rotate:-360,duration:.42,ease:"power3.out"}, tS+.68);
+```
+
+单卡版本：
+
+```js
+tl.to(SEL,{scale:1.20,duration:.52,ease:"sine.inOut"}, tIn+.04);   // 放大抢戏
+tl.to(SEL,{scale:.90,duration:.54,ease:"sine.inOut"}, tIn+.58);    // 缩小退让
+tl.to(SEL,{scale:1.0,duration:.42,ease:"back.out(1.9)"}, tIn+1.14); // 回正
+tl.to(SEL,{x:-58,duration:.72,ease:"sine.inOut",yoyo:true,repeat:1}, tIn+.24);
+```
+
+纪律：
+- 换位必须在漂移结束之后（留 0.14s 静止），否则 y 属性被两个 tween 抢，lint 报 `overlapping_gsap_tweens`，画面会抖。
+- 换位时 `scale` 别超过 1.25，否则竖屏里像"整屏碎片"，会盖住主体人物。
+- 卡片落点避开 HUD（y<130）和字幕行（y≈1560），两侧留边 ≥30px。
+
 ### 素材剧情关联（"偷师"类片子的硬要求）
 
 讲开源项目时，画面必须是"该项目真实在做的事"，不能随便配一段抽象实拍：
@@ -218,6 +251,9 @@ if (dur > 2.3) tl.to(SEL,{rotateY:9*side,duration:.55,ease:"sine.inOut",yoyo:tru
 | 3D 翻片到位后整屏错位/发黑 | `transformPerspective:0` 复位 | 只复位 `transformOrigin`，perspective 留着 |
 | 翻片到位那一刻是黑帧 | 视频 `data-start` = 屏起点 | 提前 0.5 s：`max(0,t-0.55)`、`data-duration=d+0.55` |
 | 画中画片尾留空框 | `data-duration` 短于屏时长 | `d+0.4` |
+| 转场处 0.17s 全黑（blackdetect 命中） | 遮挡块背景用了 `#07030A` 这类近纯黑 | 遮挡块改彩色渐变（洋红→紫→青），黑块盖屏就是黑场 |
+| 暗素材交接出黑窗 | 两屏都用了暗调素材（夜景/剪影） | 换转场机制（上层滑走/延长遮挡），或单独提亮该屏 `brightness(1.3~1.45)` |
+| 改错屏的转场 | `trans(idx)` 的 `idx` 是**目标屏索引**，`tn = cues[idx].t` | 进入 s09 用 `i==8`，不是 `i==9` |
 
 ### 蒙太奇纪律
 
