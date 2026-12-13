@@ -1,6 +1,14 @@
 {
   "_comment": "确定性 Guard 的白名单：编译/改写 SKILL.md 后必须仍在文中出现的数值、路径、禁令。改规则时同步改这里，lint_skill.py 会逐项核对。",
-  "sections": ["GOAL", "SAFETY", "POLICY", "RULES", "FLOW", "TOOLS", "KNOWLEDGE"],
+  "sections": [
+    "GOAL",
+    "SAFETY",
+    "POLICY",
+    "RULES",
+    "FLOW",
+    "TOOLS",
+    "KNOWLEDGE"
+  ],
   "numbers": [
     "60–80",
     "3 秒",
@@ -18,7 +26,15 @@
     "1→1.03",
     "-crf 19",
     "5 套",
-    "8 套"
+    "8 套",
+    "820",
+    "0.86",
+    "0.62",
+    "18 套",
+    "482",
+    "8 段",
+    "6 秒",
+    "2 段"
   ],
   "paths": [
     "references/script-structure.md",
@@ -34,7 +50,9 @@
     "scripts/check_material_reuse.py",
     "scripts/build_audio_bed.py",
     "scripts/normalize_lufs.py",
-    "scripts/check_delivery.sh"
+    "scripts/check_delivery.sh",
+    "references/transition-recipes.md",
+    "scripts/probe_timeline.cjs"
   ],
   "bans": [
     "全屏压暗",
@@ -42,7 +60,15 @@
     "immediateRender:false",
     "radial-gradient 全片 ≤20 个",
     "用 -1",
-    "不得写「听感通过」"
+    "不得写「听感通过」",
+    "代码雨",
+    "常显层不淡出",
+    "扩了不收",
+    "必做字号递减"
   ],
-  "colors": ["#FF5A3C", "#3CE0FF", "#FFC53D"]
+  "colors": [
+    "#FF5A3C",
+    "#3CE0FF",
+    "#FFC53D"
+  ]
 }

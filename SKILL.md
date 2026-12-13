@@ -25,6 +25,8 @@ MUST_NOT 口播稿导流（加微信/扫码/私信我/评论区扣1/点赞过千
 MUST_NOT 编造数字、把媒体转述截图当官方原图 // S05
 MUST_NOT AI 画面与数字人不标「AI 生成」（须在前 5 秒） // S06
 MUST_NOT 模式 B/C 输出字幕轨或 .srt（纯动效片没有第二层文字） // S07
+MUST_NOT 用科技风素材堆一屏（代码雨/电路板/主板/绿字终端/镜片反光） // S08
+MUST_NOT 让首屏常显层不淡出（会压在新屏与满屏视频之上，片尾露出残影） // S09
 ```
 
 ## POLICY
@@ -45,6 +47,11 @@ P12 MUST 字号按最长行自动收缩，一屏 ≤3 行，最小 64px
 P13 MUST 素材切片：每屏一段独立文件，ffmpeg -ss -t -an -crf 19
 P14 MUST BGM 自己让位（A 模式 sidechain）｜B/C 模式 −14 LUFS 顶起来
 P15 MAY 用官方原图/原片做窗口内容；B/C 模式优先暗底实拍做满屏底片
+P16 MUST 素材多样性：一集 ≥8 段不同源片，同类场景（霓虹/人群/车/火焰）不超过 2 段
+P17 MUST 开场三屏炸裂：认知否定 → 三连否定 → 反转揭晓，6 秒内完成
+P18 MUST 重点词重音：数字与反转词字号 ≥1.4 倍或换色，配音同步重读
+P19 MUST 情绪剧变只放指定的一小段（≤3 秒），前后保持单一情绪，别全片飘
+P20 MUST 口径可核：口播说「50+ 底片 / 100+ 字效 / 482 转场」时，工程内实际 ≥8 段底片、18 套字效、3 类转场
 ```
 
 ## RULES
@@ -99,6 +106,40 @@ RULE R10 声音
 RULE R11 交付
     WHEN 导出完成
     THEN 技术 + 画面 + 声音三项各记一单；未人工听辨不得写「听感通过」
+
+RULE R12 字效参数
+    WHEN 用字典生成字效
+    THEN 参数平铺写进 tl.from(sel,{...},t)，不得包成 {from:{...},dur:...}
+    MUST 生成器 assert 字效名在白名单内（拼错会输出 {None}，整段脚本 ReferenceError）
+
+RULE R13 首屏层
+    WHEN 首屏用常显类（.s1base）
+    THEN 屏末同样淡出，与其他屏一样进 timeline
+    WHY 常显层文字会盖在后续满屏视频之上，尾帧出现「幽灵字」
+
+RULE R14 转场闭合
+    WHEN 用扩张型遮罩（clip-path circle / 光条）
+    THEN 扩张后必须收缩回 0 并 tl.set 复位
+    VERIFY 抽帧看切换后 0.5 秒画面是否已恢复
+
+RULE R15 字体
+    WHEN 用系统中文字体
+    THEN font-family 取 PingFang SC / Hiragino Sans GB，并写 @font-face src:local(...) 声明
+    MUST_NOT 内嵌 >2 MB 的 otf（会被拒内联，且 OTS 解析失败字体直接失效）
+
+RULE R16 字号自适应
+    WHEN 一屏多行
+    THEN avail=820，中文权重 1.0、拉丁 0.62，行内 nowrap，逐行递减 0.86
+    WHY 按字符数平均会让「中文+英文」行溢出，尾字被裁
+
+RULE R17 渲染自检
+    WHEN lint 通过
+    THEN 必跑 scripts/probe_timeline.cjs 查 __timelines 注册、补间数、目标 opacity、pageerror
+    MUST 每个抽样时刻只有一个屏幕可见（多屏同时可见＝补间漏写淡出）
+
+RULE R18 转场层序
+    WHEN 有常驻转场层
+    THEN 屏幕 3 / 文字 4 / HUD 6 / 转场 8–9，只用正值
 ```
 
 ## FLOW
@@ -114,7 +155,8 @@ FLOW F01 全流程
     STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + −16 LUFS
     STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避）
                   IF MODE == B|C → 单轨 −14 LUFS
-    STEP 7 自检 → lint-project（0 error）→ snapshot 抽 8–12 帧 → check_material_reuse.py
+    STEP 7 自检 → lint-project（0 error）→ probe_timeline.cjs（三查：注册/可见屏/pageerror）
+                  → snapshot 抽 8–12 帧 → check_material_reuse.py
     STEP 8 导出（audio:required）→ 三项验收（qa.md）
     STEP 9 交付 → 成片 + 验收页
     OUTPUT 成片 + 验收记录 // TERMINAL
@@ -130,6 +172,7 @@ TOOL build_audio_bed  PATH scripts/build_audio_bed.py      USE BGM 闪避 + 母�
 TOOL normalize_lufs   PATH scripts/normalize_lufs.py       USE 批量响度归一
 TOOL check_delivery   PATH scripts/check_delivery.sh       USE 黑场/响度/语音窗口体检
 TOOL lint_skill       PATH scripts/lint_skill.py           USE 本 skill 自身的确定性 Guard
+TOOL probe_timeline   PATH scripts/probe_timeline.cjs      USE 真浏览器探针：timeline 是否注册、每时刻可见屏、页面错误
 ```
 
 ## KNOWLEDGE
@@ -143,12 +186,14 @@ KNOWLEDGE K05 references/text-motion-library.md   12 套字效 + 轮换纪律
 KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响度归一
 KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
 KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
+KNOWLEDGE K09 references/transition-recipes.md    3 类转场层写法、闭合纪律、开源对照（482/90+）
 ```
 
 ## 模式差异
 
 | 项 | A 有声讲解片 | B 纯动效卡点片 | C 纯文字动效片 |
 | --- | --- | --- | --- |
+| 开场 | 3 秒钩子一句 | 三屏炸裂 6 秒 | 大字直接砸 |
 | 声音 | 旁白 + BGM 闪避 | 只 BGM，卡拍 | 只 BGM，卡拍 |
 | 字幕 | 可选 srt | **不生成** | **不生成** |
 | 画面 | 图解图形 + 官方素材 | 满屏原片 + 窗口 | 底片极简，字是主角 |
@@ -163,3 +208,6 @@ KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
 4. 补间选择器写完 grep 一次类名，写错不报错只失效。
 5. 导出走工程导出链路，不用渲染器自带 render 子命令。
 6. 深色底在淡入淡出时会被 blackdetect 误判，看中帧判性质。
+7. 字效名写错不会报错，只会让 `window.__timelines` 消失——lint 过了也要跑 probe（R12/R17）。
+8. 转场遮罩扩了不收，整片就是一张纯色海报（R14）。
+9. 一屏多行必做字号递减，否则第二行比第一行还宽（R16）。

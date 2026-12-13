@@ -1,4 +1,4 @@
-# 文字动效库：12 套可轮换的字效
+# 文字动效库：18 套可轮换的字效
 
 **一条片子至少用 5 套，同类不得连续两屏。** 钩子用冲击类（T01/T12），中段叙述用位移类（T02/T03/T04），关键词用强调类（T07/T13），boom 用爆散/翻牌（T10/T08），结尾用扫光（T11）。
 
@@ -135,4 +135,54 @@ tl.to(q(".kw"), { scale: 1.14, duration: .1, yoyo: true, repeat: 1, ease: "power
 
 1. **一屏只有一个主角**：字效 + 窗口动效不要同时抢；字在弹的时候，素材只允许缓推。
 2. **弹入必须在下一拍前结束**（126 BPM → 0.476s 内），否则和鼓点打架。
-3. **同一套不能连用**：`T01 → T01` 会让观众立刻觉得"模板感"。轮换表：钩子 T12/T06 → 叙述 T01/T02/T04 → 转折 T03/T09 → 关键词 T07/T13 → boom T10/T08 → 结尾 T11。
+3. **同一套不能连用**：`T01 → T01` 会让观众立刻觉得"模板感"。轮换表：钩子 T12/T06 → 叙述 T01/T02/T04 → 转折 T03/T09 → 关键词 T07/T13 → boom T10/T08 → 结尾 T11；强情绪段用 T09/T14/T15/T16，转场帧用 T17/T18。
+
+## T14 故障 RGB 抖动
+
+```js
+tl.from(q(".ch"), { opacity: 0, duration: .12 }, t);
+for (let i = 0; i < 6; i++) tl.to(q(".ch"), { x: i % 2 ? -5 : 5, duration: .04, ease: "none" }, t + .10 + i * .07);
+tl.to(q(".ch"), { x: 0, duration: .05, ease: "none" }, t + .52);
+// 配合 .tw{text-shadow:-4px 0 #FF2E93, 4px 0 #00E5FF} 做红青分离
+```
+
+## T15 光环炸开 radialFlare
+
+```js
+tl.from(q(".ch"), { scale: 2.4, opacity: 0, filter: "blur(24px)", duration: .40, ease: "expo.out", stagger: .02 }, t)
+  .set(q(".ch"), { filter: "none" }, t + .5);   // 与 T12 的区别：更大倍率 + 模糊起步，用于"炸开"而不是"砸下"
+```
+
+## T16 风车旋转 pinwheel
+
+```js
+tl.from(q(".ch"), { rotate: 210, scale: .4, opacity: 0, duration: .46, ease: "expo.out", stagger: .026 }, t);
+```
+
+## T17 蒸发 evaporate
+
+```js
+tl.from(q(".ch"), { opacity: 0, y: -46, filter: "blur(14px)", duration: .42, ease: "power2.out", stagger: .024 }, t)
+  .set(q(".ch"), { filter: "none" }, t + .55);   // filter 必须收尾清掉，否则留下模糊
+```
+
+## T18 乱码聚拢 scramble
+
+```js
+tl.from(q(".ch"), { opacity: 0, y: 26, skewX: 14, duration: .3, ease: "power3.out",
+  stagger: { each: .012, from: "center" } }, t);
+```
+
+## T19 色相旋转 hueRotate
+
+```js
+tl.from(q(".ch"), { opacity: 0, y: 40, filter: "hue-rotate(120deg)", duration: .44,
+  ease: "power3.out", stagger: .026 }, t).set(q(".ch"), { filter: "none" }, t + .55);
+```
+
+## 参数写法（踩过的坑）
+
+- **参数必须平铺**。不要写 `tl.from(sel, {from:{...}, dur:.34})`——GSAP 不认识 `from` 和 `dur` 两个键，paused timeline 里不报错、字效直接失效，只有抽帧才看得出来。
+- 字效应写成字符串字典再拼进 `tl.from(sel, {%s}, t)`，并在生成器里 `assert fx in FX_JS`：拼错一个名字（如 `spiral`）会输出 `{None}`，整段脚本 `ReferenceError`，`window.__timelines` 不注册，成片只剩 CSS 静态层。
+- `stagger` 可以传对象（`{each, from}`），但 `ease` 不能写成 `dur`。
+- `.set(..., {filter:"none"})` 的收尾必须显式写；`from` 的滤镜在 tween 结束后不会自动回正常值。
