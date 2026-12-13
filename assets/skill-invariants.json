@@ -1,0 +1,48 @@
+{
+  "_comment": "确定性 Guard 的白名单：编译/改写 SKILL.md 后必须仍在文中出现的数值、路径、禁令。改规则时同步改这里，lint_skill.py 会逐项核对。",
+  "sections": ["GOAL", "SAFETY", "POLICY", "RULES", "FLOW", "TOOLS", "KNOWLEDGE"],
+  "numbers": [
+    "60–80",
+    "3 秒",
+    "30–90 秒",
+    "126 BPM",
+    "0.476",
+    "64px",
+    "0.2 s",
+    "1.4px",
+    "20 个",
+    "16 LUFS",
+    "14 LUFS",
+    "−1 dB",
+    "6–8 dB",
+    "1→1.03",
+    "-crf 19",
+    "5 套",
+    "8 套"
+  ],
+  "paths": [
+    "references/script-structure.md",
+    "references/wechat-channels.md",
+    "references/scene-authoring.md",
+    "references/motion-effects.md",
+    "references/text-motion-library.md",
+    "references/voiceover.md",
+    "references/bgm.md",
+    "references/qa.md",
+    "scripts/lint_copy.py",
+    "scripts/split_text.py",
+    "scripts/check_material_reuse.py",
+    "scripts/build_audio_bed.py",
+    "scripts/normalize_lufs.py",
+    "scripts/check_delivery.sh"
+  ],
+  "bans": [
+    "全屏压暗",
+    "不生成",
+    "immediateRender:false",
+    "radial-gradient 全片 ≤20 个",
+    "用 -1",
+    "不得写「听感通过」"
+  ],
+  "colors": ["#FF5A3C", "#3CE0FF", "#FFC53D"]
+}

@@ -1,132 +1,165 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效讲解片生产线——把一条科技/产品发布信息做成 60–80 秒 9:16 纯动效片，两种模式：①有人讲（官方素材截图 + 原生 HTML/CSS/GSAP 数据图形 + 逐段女声旁白 + 带闪避的 BGM）；②纯动效卡点（满屏原片不压暗 + 字级弹入 + 大图窗口/转场 + 激昂 BGM 卡拍，无配音无字幕）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。当用户要做「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「9:16 旁白配 BGM 短片」「卡点弹出动效片」「视频号短视频文案」，或要复刻 HappyWan / Astra 恭迎体那类片子的做法时使用。
+description: 竖屏动效片生产线——60–80 秒 9:16，三种模式：A 有声讲解片（女声旁白 + BGM 闪避）、B 纯动效卡点片（满屏原片不压暗 + 12 套字效轮换 + 激昂 BGM 卡拍）、C 纯文字动效片（无旁白、无字幕轨，字即画面）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
 ---
 
-# 快讲 · 竖屏动效讲解片生产线
+<!-- compiled: asc-ir 0.3 by hand | rule ids stable，引用时用 P/R/F/S 编号 -->
 
-把一条发布信息压成 68 秒左右、能看完、能记住的竖屏片：钩子在 3 秒内出现，中段用「三刀」把事实砍进观众脑子，结尾给一句能被转发的金句。
+# 快讲 · 竖屏动效片生产线
 
-## 什么时候走这条线
+<!-- CONTRACT: 本文是指令规范。用户要方案/文案/大纲时只产出对应交付物并引用规则编号，不要直接开工渲染。 -->
 
-两种模式，开工先定一个：
+## GOAL
 
-| 模式 | 特征 | 走哪些步 |
-| --- | --- | --- |
-| **A. 有声讲解片** | 女声旁白 + BGM 闪避，画面图解事实 | 1–7 全走 |
-| **B. 纯动效卡点片** | 无配音、无字幕轨，满屏原片 + 字级弹入 + 激昂 BGM 卡拍 | 1、2、3、5（单轨版）、6、7；画面按 [references/motion-effects.md](references/motion-effects.md) |
+```asc
+GOAL 用一条发布信息，做出 60–80 秒、钩子 3 秒内出现、结尾可被转发的 9:16 竖屏动效片
+```
 
-用户说「不要口播，只要动效」「文字弹出要卡点」「配 BGM 就行」→ 直接进 B。B 模式不要再问音色，问的是 BPM、drop 位置、素材能不能切片。
+## SAFETY
 
-用户要一条**有人讲、但有画面**的竖屏短视频，且素材本身是「一个新产品/一次发布/一组参数」→ 走 A。纯口播真人出镜不走这条线。
+```asc
+MUST_NOT 全屏压暗素材（opacity<1 / 全屏 scrim / 上下 fade / 调色层） // S01
+MUST_NOT 同一段视频或同一套字效连用两次 // S02
+MUST_NOT 前 3 秒客套（大家好/我是/话不多说） // S03
+MUST_NOT 口播稿导流（加微信/扫码/私信我/评论区扣1/点赞过千更新） // S04
+MUST_NOT 编造数字、把媒体转述截图当官方原图 // S05
+MUST_NOT AI 画面与数字人不标「AI 生成」（须在前 5 秒） // S06
+MUST_NOT 模式 B/C 输出字幕轨或 .srt（纯动效片没有第二层文字） // S07
+```
 
-## 开工前必须问清的四件事
+## POLICY
 
-一次性问完，不要边做边问：
+```asc
+P01 MUST 先定模式 A|B|C，再做任何素材与文案 // WHEN 用户未指定
+P02 MUST 一条只讲一件事，30–90 秒甜区；>90 秒每 20–30 秒补一个可存物
+P03 MUST 每个数字给来源 URL，落片尾脚注
+P04 MUST 第 1 句点名对手或痛点，可用「好家伙，X 的对手来了」句式
+P05 MUST 中段一张可整屏截图的可存卡片（清单/判据/对照表）
+P06 MUST 结尾一句具名转发理由（转给那个…的人）+ 一个开放提问
+P07 MUST 文案写完先跑 lint_copy.py，红线 0 才进画面
+P08 MUST 场景起点 = 旁白起点（A 模式）｜= 拍点（B/C 模式）；先定 BPM 与 drop 帧再排屏
+P09 MUST 一屏字效只用一套主角，弹入在下一拍前结束（126 BPM → 0.476 s）
+P10 MUST 一集至少 5 套字效，按 references/text-motion-library.md 轮换
+P11 MUST 关键词着色三色封顶：ember #FF5A3C / cyan #3CE0FF / gold #FFC53D
+P12 MUST 字号按最长行自动收缩，一屏 ≤3 行，最小 64px
+P13 MUST 素材切片：每屏一段独立文件，ffmpeg -ss -t -an -crf 19
+P14 MUST BGM 自己让位（A 模式 sidechain）｜B/C 模式 −14 LUFS 顶起来
+P15 MAY 用官方原图/原片做窗口内容；B/C 模式优先暗底实拍做满屏底片
+```
 
-1. **比例与时长**：默认 9:16 / 60–75 秒。用户有硬指标（朋友圈 30 秒、抖音 60 秒）按其来。
-2. **声音**：只要旁白 / 旁白 + BGM / 全静音。用户没说 BGM 就先不生成，生成后要单独说明来源与版权状态。
-3. **素材权限**：必须官方原图/原片优先。拿不到官方原图时，先说明只能做「原生图形 + 文字事实」，不要用媒体转述截图冒充官方。
-4. **事实口径**：把要讲的数字列成清单，逐条给来源 URL。数字是这条片子唯一的信用来源。
+## RULES
 
-## 七步生产线
+```asc
+RULE R01 定模式
+    WHEN 用户说「不要口播/只要动效/文字弹出卡点」 THEN MODE = B
+    WHEN 用户说「不配字幕/纯文字动效/字即画面」     THEN MODE = C
+    WHEN 用户要「有人讲」                           THEN MODE = A
+    ELSE MODE = A
 
-### 1. 文案：先写钩子，再排三刀
+RULE R02 素材去重
+    WHEN 同一 src 在成片被引用 >1 次
+    THEN 切片重排；源片不够长 → 降 data-playback-rate 或换素材
+    VERIFY scripts/check_material_reuse.py → 必须 PASS
 
-按 [references/script-structure.md](references/script-structure.md)，并按 [references/wechat-channels.md](references/wechat-channels.md) 的平台机制收口。硬规则：
+RULE R03 黑场
+    WHEN 视频片段 data-duration < 宿主 data-duration
+    THEN 延长片段或降速；VERIFY blackdetect 命中 0 段
 
-- 第一句必须是钩子，且点名对手或痛点（「好家伙，X 的对手来了」这种句式可用但不限于此）。**不许客套开场**。
-- 中间用三个可量化的「刀口」推进，每个刀口配一个图形（对比条 / 计数格 / 价格尺）。
-- 不要科普腔。每条不超过两行字，一屏一个信息。
-- 结尾一句金句 + 一个开放提问，最后一行小字放数据来源。
-- **平台加挂两件物**：中段一张能整屏截图的可收藏卡片（清单/判据/对照表），结尾一句具名转发理由（`转给那个总在纠结 X 的人`）。收藏与转发是视频号现权重的前两名，少一件这条片子就吃亏。
-- **写完跑闸门**：`python3 scripts/lint_copy.py 文案表.md`，红线 0 才能进画面。词表在 `assets/copy-rules.json`，可改。
+RULE R04 补间抢帧
+    WHEN 同一元素有第二段 fromTo
+    THEN 必加 immediateRender:false；VERIFY 抽帧看 0 秒是否已到终值
 
-产出：逐场景文案表（场景号 / 屏幕文字 / 旁白文案 / 需要的图形）。
+RULE R05 扫描线/闪白
+    WHEN 补间是「可见 → 不可见」
+    THEN 拆成 tl.set(hidden) + tl.to(visible) + tl.to(hidden)
+    WHY fromTo 的 from 值在 paused timeline 创建时立即渲染
 
-### 2. 素材：官方原件优先
+RULE R06 发光
+    WHEN 需要光晕
+    THEN 用 text-shadow 或线性渐变；radial-gradient 全片 ≤20 个
+    WHY ≥28 个同类元素会让采集层前半段发黑（lint: composition_heavy_overlay_count_high）
 
-- 官网 banner、官方图标、官方样片视频、官方发布片片段，抓到就存本地独立目录。
-- 官方素材拿不到时，用 ffmpeg 从官方视频里裁片段和定格帧，进片时打「官方样片 / 官方发布片画面」角标。
-- 每条被引用的数字都要有 URL，落在片尾脚注里。
+RULE R07 层叠
+    WHEN 给文字层设 z-index
+    THEN 只用正向 1/2/3，不用 -1（无 stacking context 时负值直接消失）
 
-### 3. 工程：一个 9:16 宿主 + N 个场景宿主
+RULE R08 亮背景可读性
+    WHEN 底片不压暗且文字压亮部
+    THEN -webkit-text-stroke 1.4px rgba(2,6,14,.55) + 5 层深色 text-shadow
+    MUST_NOT 用全屏压暗解决（见 S01）
 
-用 OpenMotion（或任意 hyperframes 兼容工程）建工程，骨架见 [assets/index-skeleton.html](assets/index-skeleton.html) 与 [assets/scene-skeleton.html](assets/scene-skeleton.html)。写代码前读 [references/scene-authoring.md](references/scene-authoring.md)，那里有 clip 计时契约和四个必踩的坑。
+RULE R09 长定格
+    WHEN 单镜头静止 >5 秒
+    THEN 补 1→1.03 缓推，ease:"none" 覆盖整段
 
-时间轴一律「场景起点 = 对应旁白起点」，场景时长按旁白实际长度给，不要先定时长再塞旁白。B 模式没有旁白，时间轴改为「场景起点 = 卡点」，先定 BPM 与 drop 帧再排屏，见 [references/motion-effects.md](references/motion-effects.md)。
+RULE R10 声音
+    WHEN MODE = A THEN 旁白归一 −16 LUFS、真峰值 ≤−1 dB、BGM sidechain 压 6–8 dB
+    WHEN MODE = B|C THEN BGM −14 LUFS、真峰值 ≤−1 dB、无 sidechain、卡 drop
 
-**B 模式（纯动效卡点）的六件事**，做不对用户第一句就是「太黑 / 字太土」：
+RULE R11 交付
+    WHEN 导出完成
+    THEN 技术 + 画面 + 声音三项各记一单；未人工听辨不得写「听感通过」
+```
 
-1. **满屏不压暗**：底片 opacity 1、无 scrim；可读性靠描边 + 多层 text-shadow 解决，不用全屏滤色。
-2. **字级弹入**：每字一个 `span.ch`，`stagger .055s`，`ease: back.out`；关键词叠 `span.kw` 单独着色。
-3. **字号自动收缩**：按最长行算，一屏 ≤3 行，最小不低于 64px。用 `scripts/split_text.py --fit`。
-4. **三色封顶**：每屏一个 accent（ember/cyan/gold），只染关键词。
-5. **镜头要有层次**：大图窗口（圆角 + 四角 HUD + 扫描线）、缩放回原位、抓取式入画、drop 帧 boom 双行大字。
-6. **素材切片去重**：每屏一段独立 mp4（`ffmpeg -ss -t -an -crf 19`），上线前跑 `scripts/check_material_reuse.py`。
+## FLOW
 
-### 4. 配音：一条音色，七段情绪
+```asc
+FLOW F01 全流程
+    SELECT MODE per R01
+    ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
+    STEP 1 文案 → P04 P05 P06 → lint_copy.py（P07）
+    STEP 2 素材 → 官方优先（P15）→ 切片（P13）
+    STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08
+    STEP 4 字效 → text-motion-library 选 5 套以上（P09 P10）
+    STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + −16 LUFS
+    STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避）
+                  IF MODE == B|C → 单轨 −14 LUFS
+    STEP 7 自检 → lint-project（0 error）→ snapshot 抽 8–12 帧 → check_material_reuse.py
+    STEP 8 导出（audio:required）→ 三项验收（qa.md）
+    STEP 9 交付 → 成片 + 验收页
+    OUTPUT 成片 + 验收记录 // TERMINAL
+```
 
-按 [references/voiceover.md](references/voiceover.md)。要点：
+## TOOLS
 
-- 逐场景单独生成（不是为了拆调用，是为了让每段落在自己的画面上、便于单独调情绪）。
-- 第一条生成后，把其中一段当作音色锚，后面所有段用参考音频模式（`@音频1`）生成，保证是同一个人、同一个语速基线。
-- 「抑扬顿挫」要做，但**不要为了情绪牺牲语速一致性**：后段压低声线、放慢语速是这条线最容易翻车的地方，观众会觉得换了个人。
-- 全部归一化到 −16 LUFS，变速只在 1.00–1.08 之间，超过就改时间轴。
+```asc
+TOOL lint_copy        PATH scripts/lint_copy.py            USE 文案闸门，红线 0
+TOOL split_text       PATH scripts/split_text.py           USE 文案→字级 span + 建议字号
+TOOL check_reuse      PATH scripts/check_material_reuse.py USE 素材复用闸门
+TOOL build_audio_bed  PATH scripts/build_audio_bed.py      USE BGM 闪避 + 母带
+TOOL normalize_lufs   PATH scripts/normalize_lufs.py       USE 批量响度归一
+TOOL check_delivery   PATH scripts/check_delivery.sh       USE 黑场/响度/语音窗口体检
+TOOL lint_skill       PATH scripts/lint_skill.py           USE 本 skill 自身的确定性 Guard
+```
 
-### 5. 混音：BGM 必须自己会躲
+## KNOWLEDGE
 
-按 [references/bgm.md](references/bgm.md)。BGM 不做闪避就是噪音。
+```asc
+KNOWLEDGE K01 references/script-structure.md      钩子/三刀/金句写法
+KNOWLEDGE K02 references/wechat-channels.md       推荐机制→文案动作、交付前 12 问
+KNOWLEDGE K03 references/scene-authoring.md       clip 计时契约、补间规范、安全区
+KNOWLEDGE K04 references/motion-effects.md        B 模式：不压暗、窗口/转场、切片去重
+KNOWLEDGE K05 references/text-motion-library.md   12 套字效 + 轮换纪律
+KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响度归一
+KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
+KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
+```
 
-- 生成或取得无 vocal 的器乐铺底，拉到片长。
-- 挖中频（1.5–3 kHz 处 −3 dB）给人声让位，切掉 90 Hz 以下。
-- 用旁白轨做 sidechain 闪避，说话时压 6–8 dB。
-- 片头淡入 1.5 秒、片尾淡出 3–4 秒，末 2 秒安静收尾。
+## 模式差异
 
-### 6. 导出与三项验收
+| 项 | A 有声讲解片 | B 纯动效卡点片 | C 纯文字动效片 |
+| --- | --- | --- | --- |
+| 声音 | 旁白 + BGM 闪避 | 只 BGM，卡拍 | 只 BGM，卡拍 |
+| 字幕 | 可选 srt | **不生成** | **不生成** |
+| 画面 | 图解图形 + 官方素材 | 满屏原片 + 窗口 | 底片极简，字是主角 |
+| 字效 | 克制 | 5 套以上轮换 | 8 套以上轮换，字可占屏 70% |
+| 时长 | 60–80 s | 60–80 s | 25–45 s（字多，别拖） |
 
-按 [references/qa.md](references/qa.md)，并用 `scripts/check_delivery.sh` 跑一遍。三条硬门槛：
+## 硬规则速查
 
-- **技术**：容器/编码/分辨率/帧率/时长/音频策略与快照一致，全片可解码，首/中/尾可寻址。
-- **画面**：**没有黑场**。场景被拉长后，视频片段的 `data-duration` 常常短于宿主时长，尾巴就黑给你看——这是这条线最高频的缺陷。
-- **声音**：整片 −16 LUFS 上下 0.5，真峰值 ≤ −1 dB，每段旁白都有声，段间不重叠，BGM 在说话时明显退后。
-
-### 7. 交付
-
-成片 + 一页验收记录（导出任务、哈希、技术报告、逐段文案与情绪、声音实测、播放校验、遗留限制）。
-
-## 硬规则（每条都是踩过的）
-
-1. **`data-duration` 必须 ≥ 宿主场景时长**，视频/音频片段都一样。少 0.2 秒就是一条黑边。
-2. **同一元素多次 `fromTo` 必加 `immediateRender: false`**，否则第二段补间会在时间轴 0 点就生效。
-3. **渐变色挂在动画层**，不要挂外层容器：父级 `background-clip: text` 会让内层 `opacity: 0` 的文字提前显形。
-4. **补间选择器写完就核一次类名**（`.s3-b1` 写成 `.s3-bar1` 这种错不会报错，只会让柱状图一开场就是满格）。
-5. **长定格超过 5 秒就补一条极缓推近**（1 → 1.03，`ease: "none"`），否则观众以为片子卡了。
-6. **不要用渲染器自带的 render 子命令做交付**，用它导出或走工程自带导出链路；本地只做低分辨率抽帧自检。
-7. **前 3 秒不许客套**：没有「大家好」「我是」「话不多说」，开口就是结论、冲突或代价；自我介绍只放片尾。
-8. **AI 画面与数字人，前 5 秒必须标「AI 生成」**：这是平台硬规定，不是风格选择；片尾角标替代不了它，不标会限流下架。
-9. **口播稿零导流**：不出现「加微信」「扫码」「私信我」「评论区扣 1」，联系方式只放主页；也不写「点赞过千更新」这类诱导。
-10. **一条只讲一件事**：30–90 秒是甜区；超过 90 秒每 20–30 秒必须补一个可存物，否则长片只吃到前 3 秒留存那一档。
-11. **不许全屏压暗素材**：`.bgv{opacity:.3}` + scrim + 上下 fade + 调色层叠五层，原片就废了。要么挑暗底素材，要么在文字气泡上做局部半透明底。
-12. **一条片子不许把同一段视频用两遍**：用户会直接说「怎么又是这个」。切片，每屏一段；`scripts/check_material_reuse.py` 是闸门。
-13. **`fromTo` 的 from 值在 paused 时间轴创建时就渲染**：扫描线/闪白这类"从可见到不可见"的补间，必须拆成 `tl.set(hidden)` + `tl.to(visible)` + `tl.to(hidden)`，否则它会从 0 秒常驻。
-14. **`radial-gradient` 光晕不要超过 20 个**（29 屏各加一个就会中招）：采集层前半段直接发黑，lint 报 `composition_heavy_overlay_count_high`。改用线性渐变或靠 `text-shadow` 发光。
-15. **负 `z-index` 会消失**：文字层一律正向 `z-index: 1/2/3` 叠，不要 `-1`。
-
-## 目录
-
-- [references/script-structure.md](references/script-structure.md) — 钩子/三刀/金句的写法与字形规范
-- [references/wechat-channels.md](references/wechat-channels.md) — 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问
-- [references/scene-authoring.md](references/scene-authoring.md) — clip 计时契约、补间规范、安全区
-- [references/motion-effects.md](references/motion-effects.md) — **B 模式**：满屏不压暗、字级弹入、自动字号、三色着色、大图窗口/抓取转场、卡点 boom、素材切片去重、三个引擎级坑
-- [references/voiceover.md](references/voiceover.md) — 音色锚、情绪指令、响度归一与时长权衡
-- [references/bgm.md](references/bgm.md) — BGM 生成与闪避参数
-- [references/qa.md](references/qa.md) — 验收清单与常见故障对照表
-- `assets/copy-rules.json` — 结构化文案规则（权重顺序、必挂元素、红线词表）
-- `scripts/lint_copy.py` — 文案闸门：红线词/客套开头/可存物/转发理由/评论钩子/AI 标注
-- `scripts/normalize_lufs.py` — 批量响度归一化
-- `scripts/build_audio_bed.py` — BGM 闪避 + 母带试混
-- `scripts/check_delivery.sh` — 黑场/响度/语音窗口体检
-- `scripts/split_text.py` — 文案→字级 span（关键词叠 kw）+ 自动字号
-- `scripts/check_material_reuse.py` — 素材复用闸门（同一 src 出现 >1 次报错）
-- `assets/index-skeleton.html`、`assets/scene-skeleton.html` — 可直接改的骨架
+1. `data-duration` 必须 ≥ 宿主时长，少 0.2 s 就是黑边（R03）。
+2. 同元素二次补间加 `immediateRender:false`（R04）。
+3. 渐变挂动画层，不挂父容器（父级 `background-clip:text` 会让子层提前显形）。
+4. 补间选择器写完 grep 一次类名，写错不报错只失效。
+5. 导出走工程导出链路，不用渲染器自带 render 子命令。
+6. 深色底在淡入淡出时会被 blackdetect 误判，看中帧判性质。

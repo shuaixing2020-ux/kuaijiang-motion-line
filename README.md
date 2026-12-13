@@ -6,6 +6,24 @@
 
 实测产出：68 秒 / 1080×1920 / 30fps / H.264 + AAC，整片 −16.3 LUFS、真峰值 −2.9 dB。
 
+## 三种模式
+
+| 模式 | 声音 | 字幕 | 画面 | 时长 |
+| --- | --- | --- | --- | --- |
+| **A 有声讲解片** | 旁白 + BGM 闪避 | 可选 srt | 图解图形 + 官方素材 | 60–80 s |
+| **B 纯动效卡点片** | 只 BGM，卡拍 | 不生成 | 满屏原片（不压暗）+ 大图窗口 | 60–80 s |
+| **C 纯文字动效片** | 只 BGM，卡拍 | 不生成 | 底片极简，字即画面 | 25–45 s |
+
+B/C 模式没有第二层文字：片子里出现的字就是画面元素，不再额外挂字幕轨。
+
+## 关于 ASC
+
+`SKILL.md` 按 [AI-Native Skill Compiler（ASC）](https://github.com/TeleAI-TeleAgent/ai-native-skill-compiler) 的 IR 结构手工编译：`GOAL / SAFETY / POLICY / RULES / FLOW / TOOLS / KNOWLEDGE` 七段，规则带 `P/R/S` 稳定编号，禁令写成 `MUST_NOT`，流程写成伪代码。`scripts/lint_skill.py` 就是 ASC「确定性 Guard」的落地版：改完文档跑一遍，数值、路径、禁令、色值丢一条就报错。
+
+为什么不是直接喂给 ASC 跑：ASC 的 LLM 引擎需要 API key；无 key 时退到 heuristic 引擎，对中文散文会误判极性（实测把「B 模式不要再问音色」编译成了 `MUST_NOT`），产物不可用。所以采用它的**格式与校验**，不用它的**自动改写**。
+
+
+
 ## 它解决什么
 
 做科技类竖屏讲解片，翻来覆去就四个坑：
@@ -56,11 +74,17 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | [references/script-structure.md](references/script-structure.md) | 七段骨架、句式、1080×1920 文字安全区、文案表模板、反例 |
 | [references/wechat-channels.md](references/wechat-channels.md) | 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问 |
 | [references/scene-authoring.md](references/scene-authoring.md) | clip 属性契约、六个必踩的坑、字体本地化、抽帧自检 |
+| [references/motion-effects.md](references/motion-effects.md) | B 模式：满屏不压暗、窗口/转场/抓取入画、切片去重、三个引擎级坑 |
+| [references/text-motion-library.md](references/text-motion-library.md) | 12 套字效（弹入/遮罩上推/切片/翻牌/由散到聚/扫光…）+ 轮换纪律 |
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
-| [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、电平目标 |
-| [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、交付记录模板 |
+| [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、无旁白版电平、drop 对齐 |
+| [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、无配音版替换项、交付记录模板 |
 | `assets/copy-rules.json` | 结构化文案规则：权重顺序、必挂元素、红线词表、AI 标注规格 |
+| `assets/skill-invariants.json` | 确定性 Guard 白名单：必须保留的数值、路径、禁令、色值 |
 | `scripts/lint_copy.py` | 文案闸门：红线词、客套开头、可存物、转发理由、评论钩子、AI 标注 |
+| `scripts/split_text.py` | 文案→字级 `span.ch`/`span.kw`，按最长行给建议字号 |
+| `scripts/check_material_reuse.py` | 素材复用闸门：同一 `src` 出现 >1 次即报错 |
+| `scripts/lint_skill.py` | 本 skill 自身的确定性 Guard：七段完整、数值/路径/禁令未丢 |
 | `scripts/normalize_lufs.py` | 批量归一化 + 段间密度体检 |
 | `scripts/build_audio_bed.py` | 旁白床 + BGM 对齐/闪避/试混一条命令 |
 | `scripts/check_delivery.sh` | 黑场、响度、语音窗口、抽帧联系表 |
