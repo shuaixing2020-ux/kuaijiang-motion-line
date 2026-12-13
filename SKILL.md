@@ -173,6 +173,14 @@ RULE R23 画中画时长
     WHEN 屏内有画中画
     THEN data-duration ≥ 屏时长 + 0.4
     MUST 位置避开该布局的文字带（band 206–500 / hero 760–1100 / card 470–1430）
+
+RULE R24 TTS 指令文本零编号
+    WHEN 调 text_to_audio_plus 生成口播
+    THEN 指令区只写「角色一句话 + 语气 + 停顿秒数」，正文用纯文本按行给，不编号、不计数
+    MUST_NOT 用「一、二、三……」或「第 1 句」给句子编号（TTS 会把序号念成正文）
+    MUST_NOT 在指令区写「22 句」「逐句朗读下面 N 句」这类数量词
+    WHY 每句之间的 0.2–0.4s 停顿本身就会读出孤立短音，事后无法静音切净
+    CHECK 生成后先 solo 听首 1s，再用 silencedetect n=-34dB:d=0.10 扫全片，无孤立短音节才算过
 ```
 
 ## FLOW
