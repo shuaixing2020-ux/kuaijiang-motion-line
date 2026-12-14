@@ -1,0 +1,64 @@
+{
+  "fps": 30,
+  "beat_sec": 0.5,
+  "lock_to_beat": true,
+  "bgm_drop": 3.5,
+  "screens": [
+    {"id": "S1", "t": 0.0, "dur": 2.0, "transition": "open", "text": "T12", "source": "clip-s1"},
+    {"id": "S2", "t": 2.0, "dur": 1.5, "transition": "M2", "text": "T18", "source": "clip-s2"},
+    {"id": "S3", "t": 3.5, "dur": 2.5, "transition": "M1", "text": "T08", "source": "clip-s3a / clip-s3b"},
+    {"id": "S4", "t": 6.0, "dur": 5.0, "transition": "M9", "text": "T02", "source": "clip-s4"},
+    {"id": "S5", "t": 11.0, "dur": 7.0, "transition": "M3", "text": "T07", "source": "clip-s5"},
+    {"id": "S6", "t": 18.0, "dur": 7.5, "transition": "M4", "text": "T01", "source": "clip-s6"},
+    {"id": "S7", "t": 25.5, "dur": 8.0, "transition": "M6", "text": "T07", "source": "clip-s7"},
+    {"id": "S8", "t": 33.5, "dur": 8.5, "transition": "M8", "text": "T04", "source": "graphic"},
+    {"id": "S9", "t": 42.0, "dur": 7.5, "transition": "M7", "text": "T02", "source": "clip-s9"},
+    {"id": "S10", "t": 49.5, "dur": 6.0, "transition": "M5", "text": "T01", "source": "clip-s10"},
+    {"id": "S11", "t": 55.5, "dur": 8.0, "transition": "M2", "text": "T11", "source": "clip-s11"},
+    {"id": "S12", "t": 63.5, "dur": 8.5, "transition": "M1", "text": "T06", "source": "clip-s12"}
+  ],
+  "breaking": [
+    {"t": 0.0, "label": "突发"}
+  ],
+  "explosions": [
+    {
+      "t": 0.0,
+      "dur": 0.50,
+      "screen": "S1",
+      "info": "英伟达不是唯一",
+      "fx": ["EX01", "EX03", "EX06"]
+    },
+    {
+      "t": 3.5,
+      "dur": 0.55,
+      "screen": "S3",
+      "info": "1214：英伟达 + 昇腾950DT 联合训练",
+      "fx": ["EX02", "EX04", "EX05", "EX06"]
+    },
+    {
+      "t": 13.0,
+      "dur": 0.45,
+      "screen": "S5",
+      "info": "Terminal Bench 4.1 = 61.1",
+      "fx": ["EX03", "EX07"]
+    },
+    {
+      "t": 20.0,
+      "dur": 0.45,
+      "screen": "S6",
+      "info": "OSWorld V2.1 = 83.3",
+      "fx": ["EX03", "EX06"]
+    },
+    {
+      "t": 28.0,
+      "dur": 0.50,
+      "screen": "S7",
+      "info": "THU-ResearchMath = 65.7",
+      "fx": ["EX02", "EX06", "EX07"]
+    }
+  ],
+  "flashes": [
+    {"t": 3.5, "dur": 0.12},
+    {"t": 28.0, "dur": 0.12}
+  ]
+}

@@ -5,10 +5,14 @@
     python3 lint_copy.py 文案表.md
     python3 lint_copy.py 文案表.md --json
     python3 lint_copy.py 口播稿.txt --duration 68 --aigc
+    python3 lint_copy.py 文案表.md --column 旁白
 
 检查项（ERROR 会让脚本以 1 退出，WARN 只提示）:
     红线词 / 客套开头 / 钩子长度 / 时长甜区 / 可存物有无与位置
     / 具名转发理由 / 评论钩子 / 系列锚 / AI 生成标注
+
+文案表默认读取表头含「旁白 / 口播 / narration」的列；B/C 纯动效片没有旁白列时，
+用 --column 屏幕文字 指定屏幕文字列。
 
 规则来自 assets/copy-rules.json，可用 --rules 换一份。
 """
@@ -32,17 +36,84 @@ def read_text(path):
         return f.read()
 
 
-def narration_of(raw):
-    """从 markdown 文案表里抽出旁白列；抽不出就当普通文本。"""
+def _cells(line):
+    return [p.strip() for p in line.strip().strip("|").split("|")]
+
+
+def _is_sep(cells):
+    return bool(cells) and all(re.fullmatch(r":?-{1,}:?", c.replace(" ", "")) for c in cells)
+
+
+def _table_blocks(raw):
+    """按空行/非表格行切出连续表格块。"""
+    blocks, cur = [], []
+    for ln in raw.splitlines():
+        if ln.count("|") >= 2:
+            cur.append(ln)
+        elif cur:
+            blocks.append(cur)
+            cur = []
+    if cur:
+        blocks.append(cur)
+    return blocks
+
+
+def _column_from_table(block, keywords):
+    rows = [ln for ln in block if ln.strip()]
+    if len(rows) < 2:
+        return None
+    header = _cells(rows[0])
+    col = None
+    for i, name in enumerate(header):
+        lowered = name.lower()
+        if any(k.lower() in lowered for k in keywords):
+            col = i
+            break
+    if col is None:
+        return None
+    cells = []
+    for row in rows[1:]:
+        parts = _cells(row)
+        if _is_sep(parts):
+            continue
+        if len(parts) > col and parts[col]:
+            cells.append(parts[col])
+    return "\n".join(cells) if cells else None
+
+
+def narration_of(raw, column=None):
+    """从 markdown 文案表里抽出目标列；抽不出就当普通文本。
+
+    优先找表头含指定列名（默认「旁白 / 口播 / narration」）的表格；没有旁白列时，
+    再找「屏幕文字」列（B/C 模式）。最后才回退到旧版「取最后一列」的启发式。
+    """
+    blocks = _table_blocks(raw)
+    wanted = [column] if column else ["旁白", "口播", "narration"]
+    for block in blocks:
+        found = _column_from_table(block, wanted)
+        if found:
+            return found
+
+    if column is None:
+        for block in blocks:
+            found = _column_from_table(
+                block, ["屏幕文字", "屏幕文案", "屏幕", "台词", "字幕"]
+            )
+            if found:
+                return found
+
+    # 旧版启发式：只有一张表且没表头时，取最后一列
     rows = [ln for ln in raw.splitlines() if ln.count("|") >= 3]
     if len(rows) >= 3:
         cells = []
         for ln in rows:
-            parts = [p.strip() for p in ln.strip().strip("|").split("|")]
+            parts = _cells(ln)
+            if _is_sep(parts):
+                continue
             if len(parts) >= 3 and not set(parts[0]) <= set("-: "):
                 cells.append(parts[-1])
         if cells:
-            return "。".join(c for c in cells if c)
+            return "\n".join(c for c in cells if c)
     return raw
 
 
@@ -62,7 +133,7 @@ def find_phrases(text, phrases):
 def check(args):
     rules = load_rules(args.rules)
     raw = read_text(args.file)
-    body = narration_of(raw)
+    body = narration_of(raw, args.column)
     sents = sentences(body)
     chars = len(re.sub(r"\s", "", body))
     est = chars / 4.2
@@ -157,6 +228,7 @@ def main():
     ap.add_argument("--rules", default=DEFAULT_RULES)
     ap.add_argument("--duration", type=float, default=0, help="已知成片时长（秒），跳过字数估算")
     ap.add_argument("--aigc", action="store_true", help="强制要求 AI 生成标注")
+    ap.add_argument("--column", default=None, help="文案表里要读取的列名（如 旁白 / 屏幕文字）")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 

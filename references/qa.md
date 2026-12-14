@@ -14,6 +14,7 @@
 | 首帧 | 抽 0.3s | 全黑或只有背景 |
 | 尾帧 | 抽 时长−0.1s | 黑尾、水印、未完成的动画 |
 | 切换点 | 每个场景起止各抽帧 | 文字重叠、越界、被素材压住 |
+| 爆炸 / 白闪 | `check_fx_budget.py` 对 cues.json；抽爆炸后 0.7s 帧 | 超预算 / 爆炸后仍有残余亮斑 / 字被爆炸盖住 |
 | 长定格 | 静止段起点与中点各抽一帧 | 两帧完全一致 = 卡死 |
 | 角标 | 每张官方素材 | 缺「官方样片 / 官网原图」来源标注 |
 
@@ -21,6 +22,7 @@
 
 ```sh
 bash scripts/check_delivery.sh final.mp4 --duration 68
+python3 scripts/check_fx_budget.py cues.json
 ```
 
 ## 3. 声音

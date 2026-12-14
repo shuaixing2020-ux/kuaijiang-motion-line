@@ -19,7 +19,17 @@
 
 B/C 模式没有第二层文字：片子里出现的字就是画面元素，不再额外挂字幕轨。
 
-## 这一版新增：动效炸裂包
+模式之上还有一层**视频方向**：模式管声音 / 字幕 / 画面工艺，方向管选题切口。见 [references/video-directions.md](references/video-directions.md)。
+
+## 本版新增：视频方向 + 突发爆炸
+
+- **六种爆款方向**：发布快讯 · 突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断；先选方向，再写文案。
+- **发布快讯事实底稿**：版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试口径，每项带官方 URL 才准进片。
+- **突发爆炸动效库 EX01–EX08**：突发条拍入、全屏白闪、冲击波、碎片爆散、爆炸星芒、屏幕震击、数字砸落、放射速度线；含层序、闭合纪律和音效分层，见 [references/explosion-fx.md](references/explosion-fx.md)。
+- **爆炸预算 Guard** `scripts/check_fx_budget.py`：把「一集 ≤5 次、单次 ≤0.6 s、白闪 ≤0.12 s 且间隔 ≥0.5 s、突发条只在前 3 秒」变成可执行检查。
+- **完整落地示例** [examples/deepseek-1214/](examples/deepseek-1214/README.md)：DeepSeek-V4.1-Flash-1214，模式 A，72 秒，120 BPM；事实底稿、逐镜文案、分镜时间轴、素材清单与 `cues.json` 全在。
+
+## 上一版：动效炸裂包
 
 上一版只教"不压暗 + 字级弹入"，这一版把**炸场**这一步补齐，全部来自实拍返工：
 
@@ -72,17 +82,17 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | 用途 | 依赖 |
 | --- | --- |
 | 混音 / 响度 / 抽帧 / 黑场检测 | `ffmpeg` + `ffprobe`（8.0 实测通过，6.0+ 可用） |
-| 两个 Python 脚本 | `python3`（仅标准库，调用 ffmpeg） |
+| Python 脚本 | `python3`（仅标准库；音频脚本调用 ffmpeg） |
 | 抽帧联系表（可选） | `pip install pillow` |
 | 场景运行 | 任意 hyperframes 兼容工程（OpenMotion 等），或直接用浏览器打开骨架看动画 |
 
 ## 怎么用
 
 ```
-1. 问清四件事   比例时长 / 声音方案 / 素材权限 / 事实口径
+1. 定模式选方向 比例时长 / 声音方案 / 素材权限 / 事实口径；发布快讯先填事实底稿
 2. 写文案       钩子 → 三刀 → 换赛道 → 金句（逐场景表），过 lint_copy.py 闸门
 3. 抓官方素材   官网原图、官方样片；每条数字留 URL
-4. 搭场景       一个宿主 + N 个场景，原生 HTML/CSS/GSAP
+4. 搭场景       一个宿主 + N 个场景，原生 HTML/CSS/GSAP；爆炸按 explosion-fx 排并跑预算校验
 5. 生成旁白     一段一个文件，A2A 锚音色，归一 −16 LUFS
 6. 做 BGM       器乐铺底 + 挖中频 + sidechain 闪避
 7. 导出验收     技术 14 项 / 画面无黑场 / 声音三数 / 播放器实测
@@ -96,7 +106,9 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | [references/wechat-channels.md](references/wechat-channels.md) | 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问 |
 | [references/scene-authoring.md](references/scene-authoring.md) | clip 属性契约、六个必踩的坑、字体本地化、抽帧自检 |
 | [references/motion-effects.md](references/motion-effects.md) | B 模式：满屏不压暗、窗口/转场/抓取入画、切片去重、三个引擎级坑 |
-| [references/text-motion-library.md](references/text-motion-library.md) | 12 套字效（弹入/遮罩上推/切片/翻牌/由散到聚/扫光…）+ 轮换纪律 |
+| [references/text-motion-library.md](references/text-motion-library.md) | 18 套字效（弹入/遮罩上推/切片/翻牌/由散到聚/扫光…）+ 轮换纪律 |
+| [references/video-directions.md](references/video-directions.md) | 六种爆款方向、发布快讯事实底稿、口径红线、标题模板 |
+| [references/explosion-fx.md](references/explosion-fx.md) | EX01–EX08 突发爆炸配方、层序、闭合、音效、cues 校验 |
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
 | [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、无旁白版电平、drop 对齐 |
 | [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、无配音版替换项、交付记录模板 |
@@ -106,11 +118,12 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | `scripts/split_text.py` | 文案→字级 `span.ch`/`span.kw`，按最长行给建议字号 |
 | `scripts/check_material_reuse.py` | 素材复用闸门：同一 `src` 出现 >1 次即报错 |
 | `scripts/lint_skill.py` | 本 skill 自身的确定性 Guard：七段完整、数值/路径/禁令未丢 |
+| `scripts/check_fx_budget.py` | 爆炸预算 Guard：次数 / 时长 / 白闪间隔 / 突发条位次 / 拍点 |
 | `scripts/normalize_lufs.py` | 批量归一化 + 段间密度体检 |
 | `scripts/build_audio_bed.py` | 旁白床 + BGM 对齐/闪避/试混一条命令 |
 | `scripts/check_delivery.sh` | 黑场、响度、语音窗口、抽帧联系表 |
 
-## 两个脚本
+## 脚本怎么跑
 
 ```sh
 # 1) 旁白归一化到 -16 LUFS，并把段间 mean RMS 差报出来（>1.5 dB 就是听感不一致的信号）
@@ -124,9 +137,23 @@ python3 scripts/build_audio_bed.py \
 
 # 3) 成片体检
 bash scripts/check_delivery.sh final.mp4 --duration 68 --expect 1080x1920 --at 1,20,33,45,58,67
+
+# 4) 爆炸预算（示例 cues；自己排片时换成你的 cues.json）
+python3 scripts/check_fx_budget.py examples/deepseek-1214/cues.json
 ```
 
 `build_audio_bed.py` 输出三个文件：`voice_bed.wav`（纯旁白）、`bgm_ducked.wav`（已闪避的纯 BGM，作为独立音轨进工程，方便以后单独调）、`preview_mix.wav`（母带试混，只用来量响度，不进工程）。
+
+## 示例：DeepSeek-V4.1-Flash-1214
+
+[examples/deepseek-1214/](examples/deepseek-1214/README.md) 是方向 01 的完整落地，只有文案与策划、不含成片：
+
+- 事实底稿 `facts.md`：官方原文、测试框架、私有集口径、不能写的话。
+- 文案 `copy.md`：5 个标题、发布文案、首评、12 镜逐镜文案表。
+- 策划 `plan.md`：总览、120 BPM 时间轴、逐镜执行、素材、声音、验收、发布。
+- 预算 `cues.json`：5 次爆炸 / 2 次白闪 / 1 次突发条，可直接跑 `check_fx_budget.py`。
+
+官方事实来源：<https://api-docs.deepseek.com/zh-cn/updates/>（2026-12-14 条目）。
 
 ## 实测基准（68 秒那片）
 
@@ -144,6 +171,7 @@ bash scripts/check_delivery.sh final.mp4 --duration 68 --expect 1080x1920 --at 1
 - `scripts/check_delivery.sh` 的语音窗口检测用固定阈值，BGM 很响时要调 `noise=-34dB`。
 - 「官方素材优先」这条只能靠人判断：脚本不校验素材来源，角标与脚注要自己核。
 - 本仓库不含成片、音乐与字体。骨架里引用的 `assets/gsap.min.js`（gsap 官网免费版即可）与 Noto Sans SC 字体需自行放入 `assets/`，字体按各自许可使用。
+- `examples/deepseek-1214/` 只交文案、策划和 cues；示例里的官方页面 / 自录屏素材需按 plan.md 自行获取，官方数字以发布当日页面为准，页面若修订要重抓。
 
 ## 许可
 

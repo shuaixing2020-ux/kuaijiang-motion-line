@@ -34,7 +34,16 @@
     "482",
     "8 段",
     "6 秒",
-    "2 段"
+    "2 段",
+    "≥3 次",
+    "≥0.5 s",
+    "≤5 次",
+    "≤0.6 s",
+    "≤0.12 s",
+    "≤1 次",
+    "z-index 7",
+    "8–9",
+    "EX01–EX08"
   ],
   "paths": [
     "references/script-structure.md",
@@ -52,7 +61,11 @@
     "scripts/normalize_lufs.py",
     "scripts/check_delivery.sh",
     "references/transition-recipes.md",
-    "scripts/probe_timeline.cjs"
+    "scripts/probe_timeline.cjs",
+    "references/video-directions.md",
+    "references/explosion-fx.md",
+    "scripts/check_fx_budget.py",
+    "examples/deepseek-1214/README.md"
   ],
   "bans": [
     "全屏压暗",
@@ -64,7 +77,11 @@
     "代码雨",
     "常显层不淡出",
     "扩了不收",
-    "必做字号递减"
+    "必做字号递减",
+    "把爆炸动效当背景铺满",
+    "每秒 ≥3 次全屏亮度剧变",
+    "没有同口径基线不写涨幅",
+    "联合训练不写成对半"
   ],
   "colors": [
     "#FF5A3C",

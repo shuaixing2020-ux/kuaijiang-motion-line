@@ -1,6 +1,6 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效片生产线——60–80 秒 9:16，三种模式：A 有声讲解片（女声旁白 + BGM 闪避）、B 纯动效卡点片（满屏原片不压暗 + 12 套字效轮换 + 激昂 BGM 卡拍）、C 纯文字动效片（无旁白、无字幕轨，字即画面）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
+description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
 ---
 
 <!-- compiled: asc-ir 0.3 by hand | rule ids stable，引用时用 P/R/F/S 编号 -->
@@ -27,12 +27,14 @@ MUST_NOT AI 画面与数字人不标「AI 生成」（须在前 5 秒） // S06
 MUST_NOT 模式 B/C 输出字幕轨或 .srt（纯动效片没有第二层文字） // S07
 MUST_NOT 用科技风素材堆一屏（代码雨/电路板/主板/绿字终端/镜片反光） // S08
 MUST_NOT 让首屏常显层不淡出（会压在新屏与满屏视频之上，片尾露出残影） // S09
+MUST_NOT 把爆炸动效当背景铺满（无信息落点、连续空炸） // S10
+MUST_NOT 每秒 ≥3 次全屏亮度剧变（白闪间隔 ≥0.5 s） // S11
 ```
 
 ## POLICY
 
 ```asc
-P01 MUST 先定模式 A|B|C，再做任何素材与文案 // WHEN 用户未指定
+P01 MUST 先定模式 A|B|C（未指定则 A），再按 references/video-directions.md 选方向，再做任何素材与文案
 P02 MUST 一条只讲一件事，30–90 秒甜区；>90 秒每 20–30 秒补一个可存物
 P03 MUST 每个数字给来源 URL，落片尾脚注
 P04 MUST 第 1 句点名对手或痛点，可用「好家伙，X 的对手来了」句式
@@ -58,6 +60,9 @@ P23 MUST 字效起点 = 切点 + 0.10~0.12 s，让转场先收干净再出字
 P24 MUST 多屏编排 ≥3 处画中画，且画中画与主屏不同源
 P25 MUST 立体切片转场在同一集里换轴换向（上/右/下/左），不得六次同向
 P26 MUST 讲开源项目的屏，画面必须是该项目真实在做的事，并在屏内脚注出处与星数
+P27 MUST 发布快讯先填事实底稿：版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试口径，每项带官方 URL
+P28 MUST 爆炸只落在信息点；一集 ≤5 次、单次 ≤0.6 s；突发条 ≤1 次、只在前 3 秒；白闪 ≤5 次、单次 ≤0.12 s、间隔 ≥0.5 s
+P29 MUST 发布快讯区分官方口径与判断：没有同口径基线不写涨幅；联合训练不写成对半，API 价格不变不扩大到全部模型
 ```
 
 ## RULES
@@ -181,6 +186,24 @@ RULE R24 TTS 指令文本零编号
     MUST_NOT 在指令区写「22 句」「逐句朗读下面 N 句」这类数量词
     WHY 每句之间的 0.2–0.4s 停顿本身就会读出孤立短音，事后无法静音切净
     CHECK 生成后先 solo 听首 1s，再用 silencedetect n=-34dB:d=0.10 扫全片，无孤立短音节才算过
+
+RULE R25 爆炸预算与落点
+    WHEN 用突发/爆炸动效
+    THEN 只在版本揭晓、数字落点、结论反转处用；一集 ≤5 次、单次 ≤0.6 s；突发条 ≤1 次、只在前 3 秒
+    MUST 每次爆炸在 cues.json 写 info；不许空炸（S10）
+    VERIFY python3 scripts/check_fx_budget.py cues.json → PASS
+
+RULE R26 爆炸闭合与层序
+    WHEN 用星芒/冲击波/碎片/速度线/震屏
+    THEN 爆炸背层在当前屏内、文字下方；白闪/速度线放宿主 z-index 7，转场保持 8–9
+    MUST 末尾 tl.set 复位（opacity:0、scale:0、x/y:0、filter:none）；震屏层单独包一层，不与 1→1.03 缓推抢 transform
+    MUST 白闪 ≤5 次、单次 ≤0.12 s、间隔 ≥0.5 s；禁止每秒 ≥3 次全屏亮度剧变（S11）
+
+RULE R27 发布快讯事实底稿
+    WHEN 方向 = 发布快讯/版本更新
+    THEN 先填 facts 表（版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试框架），每项带官方 URL
+    MUST_NOT 写官方未给出的涨幅；不把联合训练写成对半；不把不同 benchmark 版本直接相减（P29）
+    CHECK lint_copy.py + 人工对照官方更新日志；抽帧看脚注有测试口径
 ```
 
 ## FLOW
@@ -189,15 +212,15 @@ RULE R24 TTS 指令文本零编号
 FLOW F01 全流程
     SELECT MODE per R01
     ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
-    STEP 1 文案 → P04 P05 P06 → lint_copy.py（P07）
+    STEP 1 方向 + 事实底稿 → P27 → 文案 → P04 P05 P06 → lint_copy.py（P07）
     STEP 2 素材 → 官方优先（P15）→ 切片（P13）
     STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08
-    STEP 4 字效 → text-motion-library 选 5 套以上（P09 P10）
+    STEP 4 字效/爆炸 → text-motion-library 选 5 套以上（P09 P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
     STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + −16 LUFS
     STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避）
                   IF MODE == B|C → 单轨 −14 LUFS
     STEP 7 自检 → lint-project（0 error）→ probe_timeline.cjs（三查：注册/可见屏/pageerror）
-                  → snapshot 抽 8–12 帧 → check_material_reuse.py
+                  → snapshot 抽 8–12 帧 → check_material_reuse.py → check_fx_budget.py（爆炸预算）
     STEP 8 导出（audio:required）→ 三项验收（qa.md）
     STEP 9 交付 → 成片 + 验收页
     OUTPUT 成片 + 验收记录 // TERMINAL
@@ -214,6 +237,7 @@ TOOL normalize_lufs   PATH scripts/normalize_lufs.py       USE 批量响度归�
 TOOL check_delivery   PATH scripts/check_delivery.sh       USE 黑场/响度/语音窗口体检
 TOOL lint_skill       PATH scripts/lint_skill.py           USE 本 skill 自身的确定性 Guard
 TOOL probe_timeline   PATH scripts/probe_timeline.cjs      USE 真浏览器探针：timeline 是否注册、每时刻可见屏、页面错误
+TOOL check_fx_budget  PATH scripts/check_fx_budget.py      USE 爆炸预算校验：次数/时长/白闪间隔/突发位次/拍点
 ```
 
 ## KNOWLEDGE
@@ -228,6 +252,8 @@ KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响
 KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
 KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
 KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏机制（含 3D 立体切片四变体）、立体旋转画中画、素材剧情对应表、逐屏转场的坑、开源对照（482/90+）
+KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发布快讯事实底稿 + DeepSeek 1214 示例
+KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效 + 闭合纪律 + 音效分层 + cues 校验
 ```
 
 ## 模式差异
@@ -240,6 +266,21 @@ KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏�
 | 画面 | 图解图形 + 官方素材 | 满屏原片 + 窗口 | 底片极简，字是主角 |
 | 字效 | 克制 | 5 套以上轮换 | 8 套以上轮换，字可占屏 70% |
 | 时长 | 60–80 s | 60–80 s | 25–45 s（字多，别拖） |
+
+## 视频方向
+
+方向是模式之上的一层选题判断，不新增第四种模式。先定模式，再按 [video-directions.md](references/video-directions.md) 选一个方向；发布/版本更新必须先填事实底稿。
+
+| 方向 | 切口 | 主模式 | 必须带的证据 | 画面抓手 |
+| --- | --- | --- | --- | --- |
+| 01 发布快讯 · 突发爆炸 | 把更新日志第一行做成「突发」 | A / B | 事实底稿 + 官方 URL | 突发条、版本号爆点、三连证据 |
+| 02 三刀对比 | 同一维度切三刀 | A | 同口径三组数字 | 对照条 / 基准线 |
+| 03 算账 | 把价格 / 成本 / 时间换算成钱 | A | 可复算的算式 | 价格尺 / 算式卡 |
+| 04 清单判据 | 什么人该用、什么人先别用 | A / C | 能力边界与前提 | 可整屏截图清单 |
+| 05 实测复现 | 先给结果，再给过程 | A / B | 真实跑测记录 | 录屏 + 结果卡 |
+| 06 行业判断 | 从一个参数升到行业变化 | A | 一条官方证据 | 判断句 + 来源脚注 |
+
+发布快讯的完整落地见 [examples/deepseek-1214/](examples/deepseek-1214/README.md)：模式 A、72 秒、120 BPM、官方事实底稿、逐镜文案、分镜时间轴、素材清单与爆炸预算。
 
 ## 硬规则速查
 
@@ -255,3 +296,7 @@ KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏�
 10. `trans()` 里选择器漏 `#`，GSAP 不报错、转场全失效（R19）。
 11. `clip-path` 半径写 `%` 就跳终值，必须 px（R20）。
 12. 转场用的 `#hand` 形变层末尾必须淡出，否则亮点留一整集（R14）。
+13. 爆炸只给信息点：≤5 次/集、单次 ≤0.6 s；突发条 ≤1 次、只在前 3 秒。
+14. 白闪 ≤5 次、单次 ≤0.12 s、间隔 ≥0.5 s；每秒 ≥3 次全屏亮度剧变直接判废（S11）。
+15. 爆炸背层在当前屏内、文字下方；白闪/速度线在宿主 z-index 7；所有爆炸层末尾 `tl.set` 复位。
+16. 发布快讯没有同口径基线就不写涨幅；「联合训练」不写成「对半分」；测试框架和私有集口径必须上屏。
