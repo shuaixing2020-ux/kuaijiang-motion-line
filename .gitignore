@@ -11,3 +11,9 @@ examples/deepseek-1214/video/assets/audio/voice_norm/
 examples/deepseek-1214/video/assets/audio/bed/
 examples/deepseek-1214/video/assets/audio/bgm_raw.wav
 examples/deepseek-1214/video/assets/audio/sfx.wav
+
+# video2 (方案 02) 生成物
+examples/deepseek-1214/video2/.venv/
+examples/deepseek-1214/video2/.hyperframes/
+examples/deepseek-1214/video2/assets/audio/
+examples/deepseek-1214/video2/renders/
