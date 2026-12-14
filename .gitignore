@@ -1,3 +1,13 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# DeepSeek 1214 video: generated intermediates (rebuild with scripts/build_audio.sh)
+examples/deepseek-1214/video/.hyperframes/
+examples/deepseek-1214/video/renders/snaps*/
+examples/deepseek-1214/video/assets/audio/voice/*.mp3
+examples/deepseek-1214/video/assets/audio/voice/*.wav
+examples/deepseek-1214/video/assets/audio/voice_norm/
+examples/deepseek-1214/video/assets/audio/bed/
+examples/deepseek-1214/video/assets/audio/bgm_raw.wav
+examples/deepseek-1214/video/assets/audio/sfx.wav

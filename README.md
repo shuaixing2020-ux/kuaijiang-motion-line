@@ -4,10 +4,11 @@
 
 不是模板素材包，是一套**判断标准 + 可执行脚本**：告诉你一屏放几个字、补间为什么会黑场、后段旁白为什么听起来像换了个人，并把混音那几行 ffmpeg 直接给出来。
 
-实测产出（三支）：
+实测产出（四支）：
 - 68 秒 / 1080×1920 / 30fps，−16.3 LUFS / 峰值 −2.9 dB（有声讲解片）
 - 76 秒 恭迎体·无配音 BGM 版（纯动效）
 - 45.5 秒 炸裂版 · 女声口播 + 战斗 BGM：16 屏 / 18 套字效 / 3 类转场 / 9 段实拍 / −16.5 LUFS / 峰值 −3.5 dBTP
+- 72.0 秒 实测版 DeepSeek-V4.1-Flash-1214：12 屏 / 9 套主字效 / 5 次爆炸 / 3 处画中画 / −16.0 LUFS / 峰值 −2.1 dBFS（[video/](examples/deepseek-1214/video/README.md)）
 
 ## 三种模式
 
@@ -146,7 +147,7 @@ python3 scripts/check_fx_budget.py examples/deepseek-1214/cues.json
 
 ## 示例：DeepSeek-V4.1-Flash-1214
 
-[examples/deepseek-1214/](examples/deepseek-1214/README.md) 是方向 01 的完整落地，只有文案与策划、不含成片：
+[examples/deepseek-1214/](examples/deepseek-1214/README.md) 是方向 01 的完整落地；其中 [video/](examples/deepseek-1214/video/README.md) 是用户追加「把视频做出来」后真正渲染的 72 秒实测版成片工程（两张用户截图 + 官方原文窗口 + 突发爆炸动效）。发布快讯版文案与策划如下：
 
 - 事实底稿 `facts.md`：官方原文、测试框架、私有集口径、不能写的话。
 - 文案 `copy.md`：5 个标题、发布文案、首评、12 镜逐镜文案表。
@@ -170,8 +171,8 @@ python3 scripts/check_fx_budget.py examples/deepseek-1214/cues.json
 - 场景骨架依赖 hyperframes 的 clip 属性约定（`data-composition-*` / `data-track-index`）；换别的渲染器要改写宿主与时间轴对接层。
 - `scripts/check_delivery.sh` 的语音窗口检测用固定阈值，BGM 很响时要调 `noise=-34dB`。
 - 「官方素材优先」这条只能靠人判断：脚本不校验素材来源，角标与脚注要自己核。
-- 本仓库不含成片、音乐与字体。骨架里引用的 `assets/gsap.min.js`（gsap 官网免费版即可）与 Noto Sans SC 字体需自行放入 `assets/`，字体按各自许可使用。
-- `examples/deepseek-1214/` 只交文案、策划和 cues；示例里的官方页面 / 自录屏素材需按 plan.md 自行获取，官方数字以发布当日页面为准，页面若修订要重抓。
+- 技能正文不含成片、音乐与字体；本仓库只附带一个示例成片（`examples/deepseek-1214/video/renders/deepseek-1214-final.mp4`）。骨架里引用的 `assets/gsap.min.js`（gsap 官网免费版即可）与 Noto Sans SC 字体需自行放入 `assets/`，字体按各自许可使用。
+- `examples/deepseek-1214/` 的 `copy.md` / `plan.md` 是发布快讯版文案策划；后续追加的实测版成片工程在 `video/`，里面带了用户两张截图、官方页面截图、TTS 与本地合成 BGM。官方数字以发布当日页面为准，页面若修订要重抓。
 
 ## 许可
 
