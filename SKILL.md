@@ -1,6 +1,6 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
+description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验、爆款结构选型（C01–C10）与反重复闸门、情绪分档（E1–E4）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
 ---
 
 <!-- compiled: asc-ir 0.3 by hand | rule ids stable，引用时用 P/R/F/S 编号 -->
@@ -63,6 +63,9 @@ P26 MUST 讲开源项目的屏，画面必须是该项目真实在做的事，�
 P27 MUST 发布快讯先填事实底稿：版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试口径，每项带官方 URL
 P28 MUST 爆炸只落在信息点；一集 ≤5 次、单次 ≤0.6 s；突发条 ≤1 次、只在前 3 秒；白闪 ≤5 次、单次 ≤0.12 s、间隔 ≥0.5 s
 P29 MUST 发布快讯区分官方口径与判断：没有同口径基线不写涨幅；联合训练不写成对半，API 价格不变不扩大到全部模型
+P30 MUST 写文案前先选爆款结构（C01–C10）并选一套主结构：先看同题材近 7 天高完播文案，归结构、不抄句（R28）
+P31 MUST 反重复：序号模板全片 ≤1 次、口水词 0 次、四字连续重复 ≤3 次（R29）
+P32 MUST 情绪按题材分档 E1–E4，一集一档；科普档（E2）不靠音量做情绪（R30）
 ```
 
 ## RULES
@@ -204,6 +207,35 @@ RULE R27 发布快讯事实底稿
     THEN 先填 facts 表（版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试框架），每项带官方 URL
     MUST_NOT 写官方未给出的涨幅；不把联合训练写成对半；不把不同 benchmark 版本直接相减（P29）
     CHECK lint_copy.py + 人工对照官方更新日志；抽帧看脚注有测试口径
+
+RULE R28 爆款结构采集
+    WHEN 开始写文案
+    THEN 按题材在 references/copy-viral-playbook.md 选 1 个主结构 + 2 个单屏手法
+    MUST 看过同题材近 7 天至少 5 条高完播文案，只取节奏与信息落点，不取原句
+    MUST_NOT 两套主结构混用，也不许把参考片的句子换个产品名直接用
+
+RULE R29 反重复闸门
+    WHEN 文案初稿完成
+    THEN 跑 scripts/check_copy_repeat.py → PASS
+    MUST 序号模板（第 N 刀 / 第 N 个 / 第 N 步）全片 ≤1 次；并列三组数字改用轮换开场
+    MUST 口水词（砍一刀 / 封神 / 王炸 / 吊打 / 遥遥领先 …）出现 0 次
+    MUST_NOT 四字连续重复出现 4 次以上、五字连续重复出现 3 次以上
+    WHY 同一句式三遍，观众开始跳读；重复在配音阶段才发现要重录整段
+
+RULE R30 情绪分档
+    WHEN 定旁白情绪
+    THEN 先按题材选档：E1 快讯炸裂 / E2 参数科普 / E3 实测纪实 / E4 判断观点（references/voice-emotion.md）
+    MUST 一集只用一档；峰值点 1–2 处、每处 ≤3 秒，之后回基线（P19）
+    MUST 情绪只用语速、重音位置、停顿长度、音高走向四个旋钮，一次只动两个
+    MUST_NOT 靠压低音量或拖长气口做「有分量」——响度归一后只剩语速不对，听起来像换了个人
+    CHECK 分镜表必须有「情绪」列；人工听辨换气处不抽气、数字咬清、峰值只在该激动处
+
+RULE R31 口播与 BGM 的平衡
+    WHEN MODE = A
+    THEN BGM 只当地板：口播段 −27 ~ −29 LUFS，比旁白低 10–12 dB
+    MUST 旁白停 ≥0.3 秒时 BGM 在 0.2 秒内抬 2–3 dB，上限 −20 LUFS，旁白一起立刻压回
+    MUST 闪避按档位给参数：E1 threshold .05 / ratio 7；E2–E4 threshold .06 / ratio 4.5 / attack 6 / release 260
+    MUST_NOT 用「把 BGM 开大」替代留白设计
 ```
 
 ## FLOW
@@ -212,12 +244,13 @@ RULE R27 发布快讯事实底稿
 FLOW F01 全流程
     SELECT MODE per R01
     ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
-    STEP 1 方向 + 事实底稿 → P27 → 文案 → P04 P05 P06 → lint_copy.py（P07）
+    STEP 1 方向 + 事实底稿 → P27 → 选爆款结构（P30/R28）→ 文案 → P04 P05 P06 → 情绪分档（P32/R30）
+           → lint_copy.py（P07）→ check_copy_repeat.py（P31/R29）
     STEP 2 素材 → 官方优先（P15）→ 切片（P13）
     STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08
     STEP 4 字效/爆炸 → text-motion-library 选 5 套以上（P09 P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
-    STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + −16 LUFS
-    STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避）
+    STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + 档位情绪指令（R30）→ −16 LUFS
+    STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避按档位，R31）
                   IF MODE == B|C → 单轨 −14 LUFS
     STEP 7 自检 → lint-project（0 error）→ probe_timeline.cjs（三查：注册/可见屏/pageerror）
                   → snapshot 抽 8–12 帧 → check_material_reuse.py → check_fx_budget.py（爆炸预算）
@@ -254,6 +287,8 @@ KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
 KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏机制（含 3D 立体切片四变体）、立体旋转画中画、素材剧情对应表、逐屏转场的坑、开源对照（482/90+）
 KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发布快讯事实底稿 + DeepSeek 1214 示例
 KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效 + 闭合纪律 + 音效分层 + cues 校验
+KNOWLEDGE K12 references/voice-emotion.md         E1–E4 情绪分档、峰值点、BGM 让位与闪避参数
+KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法
 ```
 
 ## 模式差异
@@ -266,6 +301,7 @@ KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效
 | 画面 | 图解图形 + 官方素材 | 满屏原片 + 窗口 | 底片极简，字是主角 |
 | 字效 | 克制 | 5 套以上轮换 | 8 套以上轮换，字可占屏 70% |
 | 时长 | 60–80 s | 60–80 s | 25–45 s（字多，别拖） |
+| 情绪 | E1–E4 按题材选，峰值 1–2 处 | 靠 BGM 与字效，旁白不参与 | 靠字效节奏，无旁白 |
 
 ## 视频方向
 
@@ -300,3 +336,6 @@ KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效
 14. 白闪 ≤5 次、单次 ≤0.12 s、间隔 ≥0.5 s；每秒 ≥3 次全屏亮度剧变直接判废（S11）。
 15. 爆炸背层在当前屏内、文字下方；白闪/速度线在宿主 z-index 7；所有爆炸层末尾 `tl.set` 复位。
 16. 发布快讯没有同口径基线就不写涨幅；「联合训练」不写成「对半分」；测试框架和私有集口径必须上屏。
+17. 序号模板全片 ≤1 次，并列数字换开场词；口水词 0 次（`check_copy_repeat.py`）。
+18. 一集一档情绪，峰值 1–2 处；「有分量」靠重音和停顿，不靠压低音量（R30）。
+19. 旁白停 0.3 秒以上，BGM 才抬 2–3 dB 补气口，抬完立刻压回（R31）。

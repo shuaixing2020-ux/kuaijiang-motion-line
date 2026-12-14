@@ -111,6 +111,8 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | [references/video-directions.md](references/video-directions.md) | 六种爆款方向、发布快讯事实底稿、口径红线、标题模板 |
 | [references/explosion-fx.md](references/explosion-fx.md) | EX01–EX08 突发爆炸配方、层序、闭合、音效、cues 校验 |
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
+| [references/voice-emotion.md](references/voice-emotion.md) | E1–E4 情绪分档（题材→强度）、峰值点位置、四旋钮、BGM 让位与闪避参数 |
+| [references/copy-viral-playbook.md](references/copy-viral-playbook.md) | C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法 |
 | [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、无旁白版电平、drop 对齐 |
 | [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、无配音版替换项、交付记录模板 |
 | `assets/copy-rules.json` | 结构化文案规则：权重顺序、必挂元素、红线词表、AI 标注规格 |
