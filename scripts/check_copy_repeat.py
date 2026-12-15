@@ -8,10 +8,11 @@
 
 检查项（ERROR 让脚本以 1 退出，WARN 只提示）:
     1 序号模板：第 N 刀 / 第 N 个 / 第 N 步 …… 全片最多 1 次
-    2 口水词：砍一刀 / 封神 / 王炸 … 出现 ≥2 次 ERROR，1 次 WARN
-    3 四字连续重复：同一 4-gram 出现 ≥4 次 ERROR
-    4 五字连续重复：同一 5-gram 出现 ≥3 次 ERROR
-    5 每屏首句雷同：同一开头 2 字出现在 ≥4 屏 WARN
+    2 口水词：砍一刀 / 封神 / 王炸 / 赋能 / 范式 …… 出现 ≥2 次 ERROR，1 次 WARN
+    3 AI 句式：「不是 A，是 B」「不止这些」全片 ≤1 次
+    4 四字连续重复：同一 4-gram 出现 ≥4 次 ERROR
+    5 五字连续重复：同一 5-gram 出现 ≥3 次 ERROR
+    6 每屏首句雷同：同一开头 2 字出现在 ≥4 屏 WARN
 
 规则来自 references/copy-viral-playbook.md 第 5 节。只查中文，英文与数字不计入 n-gram。
 """
@@ -25,6 +26,13 @@ import sys
 CLICHE = [
     "砍一刀", "砍下一刀", "封神", "王炸", "吊打", "杀疯了", "遥遥领先",
     "直接起飞", "不讲武德", "猝不及防", "炸裂", "麻了", "逆天", "碾压",
+    "赋能", "范式", "底座", "一文看懂", "划重点", "保姆级", "硬核",
+]
+
+# AI 句式：2026 年观众最快识别的模板，全片最多 1 次
+AI_TPL = [
+    re.compile(r"不是[^，。；！？]{1,14}[，,]\s*是"),
+    re.compile(r"不止(这些|于此|这么)"),
 ]
 
 ORDINAL_TPL = re.compile(r"第\s*[一二三四五六七八九十两0-9]+\s*(刀|个|点|步|招|条|把)")
@@ -132,6 +140,12 @@ def main():
             errors.append(f"口水词「{w}」出现 {c} 次")
         elif c == 1:
             warns.append(f"口水词「{w}」出现 1 次，能换就换")
+
+    ai_hits = [m.group(0) for pat in AI_TPL for m in pat.finditer(text)]
+    if len(ai_hits) > 1:
+        errors.append(f"AI 句式用了 {len(ai_hits)} 次（全片最多 1 次）: {ai_hits}")
+    elif len(ai_hits) == 1:
+        warns.append(f"AI 句式「{ai_hits[0]}」出现 1 次，判词可换「A 和 B 是两件事」写法")
 
     for g, c in sorted(ngram_counter(speech, 4).items(), key=lambda x: -x[1]):
         if c >= 4:

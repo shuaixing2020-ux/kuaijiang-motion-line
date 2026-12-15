@@ -1,6 +1,6 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验、爆款结构选型（C01–C10）与反重复闸门、情绪分档（E1–E4）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
+description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（实测复现 / 清单判据 / 算账 / 行业判断 / 三刀对比 / 发布快讯），默认「批注体」视觉（墨黑纸白 + 一个信号红，圈划贴证五版式）。含事实底稿、钩子引擎 H1–H6、爆款结构 C01–C14、反重复与 AI 句式闸门、情绪分档 E1–E4、批注动效 N01–N08、爆炸预算校验。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」「小号冷启动涨粉片」。
 ---
 
 <!-- compiled: asc-ir 0.3 by hand | rule ids stable，引用时用 P/R/F/S 编号 -->
@@ -25,7 +25,7 @@ MUST_NOT 口播稿导流（加微信/扫码/私信我/评论区扣1/点赞过千
 MUST_NOT 编造数字、把媒体转述截图当官方原图 // S05
 MUST_NOT AI 画面与数字人不标「AI 生成」（须在前 5 秒） // S06
 MUST_NOT 模式 B/C 输出字幕轨或 .srt（纯动效片没有第二层文字） // S07
-MUST_NOT 用科技风素材堆一屏（代码雨/电路板/主板/绿字终端/镜片反光） // S08
+MUST_NOT 用科技风素材堆一屏（代码雨/电路板/主板/绿字终端/镜片反光），也不要整集用「光晕 + 渐变 + 科技蓝」的 AI 讲解片默认长相 // S08
 MUST_NOT 让首屏常显层不淡出（会压在新屏与满屏视频之上，片尾露出残影） // S09
 MUST_NOT 把爆炸动效当背景铺满（无信息落点、连续空炸） // S10
 MUST_NOT 每秒 ≥3 次全屏亮度剧变（白闪间隔 ≥0.5 s） // S11
@@ -35,6 +35,7 @@ MUST_NOT 每秒 ≥3 次全屏亮度剧变（白闪间隔 ≥0.5 s） // S11
 
 ```asc
 P01 MUST 先定模式 A|B|C（未指定则 A），再按 references/video-directions.md 选方向，再做任何素材与文案
+    MUST 冷启动号（粉丝 <1 万 / 新号）默认方向 05 实测复现 或 04 清单判据；方向 01 发布快讯只在「比大号早、或有官方一手渠道」时用
 P02 MUST 一条只讲一件事，30–90 秒甜区；>90 秒每 20–30 秒补一个可存物
 P03 MUST 每个数字给来源 URL，落片尾脚注
 P04 MUST 第 1 句点名对手或痛点，可用「好家伙，X 的对手来了」句式
@@ -43,8 +44,10 @@ P06 MUST 结尾一句具名转发理由（转给那个…的人）+ 一个开放
 P07 MUST 文案写完先跑 lint_copy.py，红线 0 才进画面
 P08 MUST 场景起点 = 旁白起点（A 模式）｜= 拍点（B/C 模式）；先定 BPM 与 drop 帧再排屏
 P09 MUST 一屏字效只用一套主角，弹入在下一拍前结束（126 BPM → 0.476 s）
-P10 MUST 一集至少 5 套字效，按 references/text-motion-library.md 轮换
-P11 MUST 关键词着色三色封顶：ember #FF5A3C / cyan #3CE0FF / gold #FFC53D
+P10 MUST 一集至少覆盖 4 种批注语义（N01–N08，见 references/annotated-style.md）；禁止纯装饰动效
+     MUST 旧口径「一集至少 5 套字效」仍适用于 B 模式（纯动效卡点，5 套以上轮换）；C 模式 8 套以上
+P11 MUST 配色同一集只许一套：批注体 ink #0F0E0C / paper #EFE9DC / signal #E8452C / 荧光黄 #F5D547；科技风变体（方向 01）才用 ember #FF5A3C / cyan #3CE0FF / gold #FFC53D
+     MUST 单屏信号红 ≤8% 面积、荧光黄 ≤6%；纸场上的长句用墨色，红只写 2–4 字判词
 P12 MUST 字号按最长行自动收缩，一屏 ≤3 行，最小 64px
 P13 MUST 素材切片：每屏一段独立文件，ffmpeg -ss -t -an -crf 19
 P14 MUST BGM 自己让位（A 模式 sidechain）｜B/C 模式 −14 LUFS 顶起来
@@ -66,6 +69,10 @@ P29 MUST 发布快讯区分官方口径与判断：没有同口径基线不写�
 P30 MUST 写文案前先选爆款结构（C01–C10）并选一套主结构：先看同题材近 7 天高完播文案，归结构、不抄句（R28）
 P31 MUST 反重复：序号模板全片 ≤1 次、口水词 0 次、四字连续重复 ≤3 次（R29）
 P32 MUST 情绪按题材分档 E1–E4，一集一档；科普档（E2）不靠音量做情绪（R30）
+P33 MUST 小号文案先选钩子引擎 H1–H6（references/copy-viral-playbook.md 2.6），钩子必须带数字或具名对象
+P34 MUST 版式 12 屏内至少用 4 种（L1–L5），不得连续 3 屏同版式；底部 1330 以下不留空
+P35 MUST 交付三件套：转发台词（可直接贴给同事的一句话）、站队提问（两边都要付代价）、人设口吻卡
+P36 MUST 同系列异构：常量（配色/字体/识别音/收口句）不动，变量（主结构 C11–C14、版式组合、主批注动效）每期换
 ```
 
 ## RULES
@@ -236,6 +243,30 @@ RULE R31 口播与 BGM 的平衡
     MUST 旁白停 ≥0.3 秒时 BGM 在 0.2 秒内抬 2–3 dB，上限 −20 LUFS，旁白一起立刻压回
     MUST 闪避按档位给参数：E1 threshold .05 / ratio 7；E2–E4 threshold .06 / ratio 4.5 / attack 6 / release 260
     MUST_NOT 用「把 BGM 开大」替代留白设计
+
+RULE R32 批注体语法
+    WHEN 用批注体（默认风格）
+    THEN 每个主效对应 N01–N08 之一：圈出/划掉改写/墨渗/胶带贴证/账单打印/数字出血/小字放大镜/停拍
+    MUST 判断屏墨场、证据屏纸场交替；屏间用翻页或墨渗擦除，不用白闪
+    MUST 爆炸默认 1 次（EX07 或 EX01），其余默认关闭；N07 的局部压暗随镜头退出，不留常驻暗角
+    VERIFY 分镜表「批注」列每屏都有编号；check_fx_budget.py PASS
+
+RULE R33 版式多样性
+    WHEN 排分镜
+    THEN 12 屏内 ≥4 种版式（L1 居中判词 / L2 数字出血 / L3 证据台面 / L4 账单对账 / L5 竖排金句）
+    MUST_NOT 连续 3 屏同版式；底部 1330 以下放进度/页码/墨线，不许空着
+    VERIFY python3 scripts/check_layout_variety.py 分镜表.md → PASS
+
+RULE R34 声音拟物
+    WHEN 用批注体
+    THEN SFX 换笔划/撕胶带/小票打印/翻页；合成 impact 只在 N08 落地用一次
+    MUST 人声层与 E1–E4 档位不变（R30）；不靠音效数量堆冲击
+
+RULE R35 AI 句式与序号模板
+    WHEN 写判词或并列数字
+    THEN 「不是 A，是 B」全片 ≤1 次；「第 N 刀 / 第 N 个 / 第 N 步」全片 ≤1 次
+    MUST 判词换用「A 和 B 是两件事 / 真正该看的是 B / A 只是入场券」三种写法
+    VERIFY python3 scripts/check_copy_repeat.py → PASS
 ```
 
 ## FLOW
@@ -244,18 +275,19 @@ RULE R31 口播与 BGM 的平衡
 FLOW F01 全流程
     SELECT MODE per R01
     ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
-    STEP 1 方向 + 事实底稿 → P27 → 选爆款结构（P30/R28）→ 文案 → P04 P05 P06 → 情绪分档（P32/R30）
-           → lint_copy.py（P07）→ check_copy_repeat.py（P31/R29）
+    STEP 1 方向 + 事实底稿 → P27 → 选爆款结构（P30/R28）→ 选钩子引擎（P33）→ 文案 → P04 P05 P06 → 情绪分档（P32/R30）
+           → lint_copy.py（P07）→ check_copy_repeat.py（P31/R29/R35）→ check_voice.py（P33/P35）
     STEP 2 素材 → 官方优先（P15）→ 切片（P13）
-    STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08
-    STEP 4 字效/爆炸 → text-motion-library 选 5 套以上（P09 P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
+    STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08；版式按 L1–L5 排（R33）→ check_layout_variety.py
+    STEP 4 字效/爆炸 → 按 N01–N08 语义选（R32/P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
     STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + 档位情绪指令（R30）→ −16 LUFS
     STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避按档位，R31）
                   IF MODE == B|C → 单轨 −14 LUFS
     STEP 7 自检 → lint-project（0 error）→ probe_timeline.cjs（三查：注册/可见屏/pageerror）
                   → snapshot 抽 8–12 帧 → check_material_reuse.py → check_fx_budget.py（爆炸预算）
+                  → check_layout_variety.py（版式 ≥4 种）→ check_voice.py（钩子/判词）
     STEP 8 导出（audio:required）→ 三项验收（qa.md）
-    STEP 9 交付 → 成片 + 验收页
+    STEP 9 交付 → 成片 + 验收页 + 转发台词 + 站队提问 + 人设口吻卡
     OUTPUT 成片 + 验收记录 // TERMINAL
 ```
 
@@ -271,6 +303,9 @@ TOOL check_delivery   PATH scripts/check_delivery.sh       USE 黑场/响度/语
 TOOL lint_skill       PATH scripts/lint_skill.py           USE 本 skill 自身的确定性 Guard
 TOOL probe_timeline   PATH scripts/probe_timeline.cjs      USE 真浏览器探针：timeline 是否注册、每时刻可见屏、页面错误
 TOOL check_fx_budget  PATH scripts/check_fx_budget.py      USE 爆炸预算校验：次数/时长/白闪间隔/突发位次/拍点
+TOOL check_repeat     PATH scripts/check_copy_repeat.py    USE 反重复闸门：序号模板/口水词/4-gram/AI 句式
+TOOL check_voice      PATH scripts/check_voice.py          USE 钩子带数字或具名、判词存在、屏字数、转发台词
+TOOL check_layout     PATH scripts/check_layout_variety.py USE 版式多样性：≥4 种、不连 3 屏同版
 ```
 
 ## KNOWLEDGE
@@ -288,33 +323,35 @@ KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏�
 KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发布快讯事实底稿 + DeepSeek 1214 示例
 KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效 + 闭合纪律 + 音效分层 + cues 校验
 KNOWLEDGE K12 references/voice-emotion.md         E1–E4 情绪分档、峰值点、BGM 让位与闪避参数
-KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法
+KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C14 爆款结构库、H1–H6 钩子引擎、小号三优势、转发台词/站队提问/人设口吻卡、反重复纪律
+KNOWLEDGE K14 references/annotated-style.md       批注体：ink/paper/signal 三常量、三声部字体、L1–L5 版式、N01–N08 批注动效、纸纹与拟物音
 ```
 
 ## 模式差异
 
 | 项 | A 有声讲解片 | B 纯动效卡点片 | C 纯文字动效片 |
 | --- | --- | --- | --- |
-| 开场 | 3 秒钩子一句 | 三屏炸裂 6 秒 | 大字直接砸 |
+| 开场 | 3 秒钩子一句 + 一个钩子引擎 H1–H6 | 三屏炸裂 6 秒 | 大字直接砸 |
+| 版式 | L1–L5 ≥4 种，不连 3 屏同版 | 满屏底片为主，版式 3 种起 | 字即版式，8 套以上轮换 |
 | 声音 | 旁白 + BGM 闪避 | 只 BGM，卡拍 | 只 BGM，卡拍 |
 | 字幕 | 可选 srt | **不生成** | **不生成** |
-| 画面 | 图解图形 + 官方素材 | 满屏原片 + 窗口 | 底片极简，字是主角 |
-| 字效 | 克制 | 5 套以上轮换 | 8 套以上轮换，字可占屏 70% |
+| 画面 | 证据台面（截图斜贴）+ 判断屏 | 满屏原片 + 窗口 | 底片极简，字是主角 |
+| 字效 | 语义覆盖 4 种（N01–N08） | 5 套以上轮换 | 8 套以上轮换，字可占屏 70% |
 | 时长 | 60–80 s | 60–80 s | 25–45 s（字多，别拖） |
 | 情绪 | E1–E4 按题材选，峰值 1–2 处 | 靠 BGM 与字效，旁白不参与 | 靠字效节奏，无旁白 |
 
 ## 视频方向
 
-方向是模式之上的一层选题判断，不新增第四种模式。先定模式，再按 [video-directions.md](references/video-directions.md) 选一个方向；发布/版本更新必须先填事实底稿。
+方向是模式之上的一层选题判断，不新增第四种模式。先定模式，再按 [video-directions.md](references/video-directions.md) 选一个方向；发布/版本更新必须先填事实底稿。**冷启动号（粉丝 <1 万）默认 05 / 04，01 只在抢得到时间差时用**（P01）。
 
-| 方向 | 切口 | 主模式 | 必须带的证据 | 画面抓手 |
-| --- | --- | --- | --- | --- |
-| 01 发布快讯 · 突发爆炸 | 把更新日志第一行做成「突发」 | A / B | 事实底稿 + 官方 URL | 突发条、版本号爆点、三连证据 |
-| 02 三刀对比 | 同一维度切三刀 | A | 同口径三组数字 | 对照条 / 基准线 |
-| 03 算账 | 把价格 / 成本 / 时间换算成钱 | A | 可复算的算式 | 价格尺 / 算式卡 |
-| 04 清单判据 | 什么人该用、什么人先别用 | A / C | 能力边界与前提 | 可整屏截图清单 |
-| 05 实测复现 | 先给结果，再给过程 | A / B | 真实跑测记录 | 录屏 + 结果卡 |
-| 06 行业判断 | 从一个参数升到行业变化 | A | 一条官方证据 | 判断句 + 来源脚注 |
+| 方向 | 切口 | 主模式 | 必须带的证据 | 画面抓手 | 谁该用 |
+| --- | --- | --- | --- | --- | --- |
+| 05 实测复现 | 先给结果，再给过程 | A / B | 真实跑测记录 | 录屏 + 结果卡 | 冷启动默认 |
+| 04 清单判据 | 什么人该用、什么人先别用 | A / C | 能力边界与前提 | 可整屏截图清单 | 冷启动默认 |
+| 03 算账 | 把价格 / 成本 / 时间换算成钱 | A | 可复算的算式 | 价格尺 / 算式卡 | 有真实单价时 |
+| 06 行业判断 | 从一个参数升到行业变化 | A | 一条官方证据 | 判断句 + 来源脚注 | 已有稳定观众 |
+| 02 三刀对比 | 同一维度切三刀 | A | 同口径三组数字 | 对照条 / 基准线 | 有同口径基线 |
+| 01 发布快讯 · 突发爆炸 | 把更新日志第一行做成「突发」 | A / B | 事实底稿 + 官方 URL | 突发条、版本号爆点 | 抢得到时间差 |
 
 发布快讯的完整落地见 [examples/deepseek-1214/](examples/deepseek-1214/README.md)：模式 A、72 秒、120 BPM、官方事实底稿、逐镜文案、分镜时间轴、素材清单与爆炸预算。
 
@@ -339,3 +376,8 @@ KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、�
 17. 序号模板全片 ≤1 次，并列数字换开场词；口水词 0 次（`check_copy_repeat.py`）。
 18. 一集一档情绪，峰值 1–2 处；「有分量」靠重音和停顿，不靠压低音量（R30）。
 19. 旁白停 0.3 秒以上，BGM 才抬 2–3 dB 补气口，抬完立刻压回（R31）。
+20. 冷启动号别从 01 起手：05 实测 / 04 清单才是小号的非对称优势（P01）。
+21. 「不是 A，是 B」全片 ≤1 次，「第 N 刀」同样 ≤1 次；判词换三种写法（R35）。
+22. 12 屏至少 4 种版式，不连 3 屏同版；底部 1330 以下放页码/墨线，别空着（R33）。
+23. 钩子必须带数字或具名对象；转发台词是可以直接贴给同事的一句话，不是「转给那个…的人」这条指令（P33/P35）。
+24. 批注体：判断屏墨场、证据屏纸场，一屏一个信号红；爆炸默认只留 1 次（R32）。

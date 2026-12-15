@@ -22,7 +22,17 @@ B/C 模式没有第二层文字：片子里出现的字就是画面元素，不�
 
 模式之上还有一层**视频方向**：模式管声音 / 字幕 / 画面工艺，方向管选题切口。见 [references/video-directions.md](references/video-directions.md)。
 
-## 本版新增：视频方向 + 突发爆炸
+## 本版新增：批注体 + 小号系统
+
+这一版解决的是「防翻车之后的另一半」：让一个没粉丝的号被记住。
+
+- **批注体视觉**：墨黑与纸白交替，一个信号红当判词，手写批注当动效语法。五种版式（L1 居中判词 / L2 数字出血 / L3 证据台面 / L4 账单对账 / L5 竖排金句）+ 八种批注动作（N01 圈出 / N02 划掉改写 / N03 墨渗 / N04 胶带贴证 / N05 账单打印 / N06 数字出血 / N07 小字放大镜 / N08 停拍）。见 [references/annotated-style.md](references/annotated-style.md)。
+- **小号文案系统**：三个非对称优势（切口 / 立场 / 证据）、六个钩子引擎 H1–H6、四个新主结构 C11–C14（读小字 / 立场四拍 / 纠偏弧线 / 对账体），外加三件交付物：转发台词、站队提问、人设口吻卡。
+- **方向排序改了**：冷启动号默认 05 实测 / 04 清单，01 发布快讯降为「抢得到时间差时」才用。
+- **反重复闸门升级**：连「不是 A，是 B」这种 AI 句式也计数（全片 ≤1 次），口水词补到 21 个。
+- **新增三个 Guard**：`check_copy_repeat.py`（重跑示例，旧的「第 N 刀」×6 已修）、`check_voice.py`（钩子带数字/具名、判词、屏字数、转发台词）、`check_layout_variety.py`（版式 ≥4 种、不连 3 屏同版）。
+
+## 上一版：视频方向 + 突发爆炸
 
 - **六种爆款方向**：发布快讯 · 突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断；先选方向，再写文案。
 - **发布快讯事实底稿**：版本全名、日期、训练/供应主体、渠道、调用名、价格、基准、测试口径，每项带官方 URL 才准进片。
@@ -112,7 +122,9 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | [references/explosion-fx.md](references/explosion-fx.md) | EX01–EX08 突发爆炸配方、层序、闭合、音效、cues 校验 |
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
 | [references/voice-emotion.md](references/voice-emotion.md) | E1–E4 情绪分档（题材→强度）、峰值点位置、四旋钮、BGM 让位与闪避参数 |
-| [references/copy-viral-playbook.md](references/copy-viral-playbook.md) | C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法 |
+| [references/copy-viral-playbook.md](references/copy-viral-playbook.md) | C01–C14 爆款结构库、H1–H6 钩子引擎、小号三优势、转发台词/站队提问/人设口吻卡、反重复纪律 |
+| [examples/annotated-01/plan.md](examples/annotated-01/plan.md) | 批注体首条成稿：68s 吸粉片《拆片台 01》，四问清单可存卡 + N01–N07 七种批注 |
+| [references/annotated-style.md](references/annotated-style.md) | 批注体：ink/paper/signal 三常量、三声部字体、L1–L5 版式、N01–N08 批注动效、纸纹与拟物音、同系列异构 |
 | [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、无旁白版电平、drop 对齐 |
 | [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、无配音版替换项、交付记录模板 |
 | `assets/copy-rules.json` | 结构化文案规则：权重顺序、必挂元素、红线词表、AI 标注规格 |
@@ -122,6 +134,9 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | `scripts/check_material_reuse.py` | 素材复用闸门：同一 `src` 出现 >1 次即报错 |
 | `scripts/lint_skill.py` | 本 skill 自身的确定性 Guard：七段完整、数值/路径/禁令未丢 |
 | `scripts/check_fx_budget.py` | 爆炸预算 Guard：次数 / 时长 / 白闪间隔 / 突发条位次 / 拍点 |
+| `scripts/check_copy_repeat.py` | 反重复 Guard：序号模板、口水词、4/5-gram、「不是 A，是 B」AI 句式 |
+| `scripts/check_voice.py` | 钩子（数字/具名）、判词、屏字数、转发台词、站队提问、口吻禁用词 |
+| `scripts/check_layout_variety.py` | 版式多样性：≥4 种、不连 3 屏同版、批注语义覆盖 |
 | `scripts/normalize_lufs.py` | 批量归一化 + 段间密度体检 |
 | `scripts/build_audio_bed.py` | 旁白床 + BGM 对齐/闪避/试混一条命令 |
 | `scripts/check_delivery.sh` | 黑场、响度、语音窗口、抽帧联系表 |

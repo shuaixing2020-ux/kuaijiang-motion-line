@@ -102,6 +102,12 @@ bash scripts/build_audio.sh
 python3 scripts/lint_skill.py
 python3 scripts/lint_copy.py examples/deepseek-1214/copy.md --duration 72
 python3 scripts/lint_copy.py examples/deepseek-1214/video/script.md --duration 72
+python3 scripts/check_copy_repeat.py examples/deepseek-1214/video/script.md   # 反重复：序号模板/口水词/AI 句式
+python3 scripts/check_copy_repeat.py examples/deepseek-1214/copy.md
+python3 scripts/check_voice.py examples/deepseek-1214/copy.md                # 钩子带数字/具名、判词、屏字数
+python3 scripts/check_layout_variety.py examples/deepseek-1214/copy.md       # 版式 ≥4 种（旧版无 L 列会提示加列）
+python3 scripts/lint_copy.py examples/annotated-01/plan.md --duration 68      # 批注体首条：红线/可存物/转发/系列锚
+python3 scripts/check_layout_variety.py examples/annotated-01/plan.md         # L1–L5 全覆盖、无连 3 屏同版
 python3 scripts/check_fx_budget.py examples/deepseek-1214/video/cues.json
 bash scripts/check_delivery.sh \
   examples/deepseek-1214/video/renders/deepseek-1214-final.mp4 \
@@ -119,6 +125,8 @@ bash scripts/check_delivery.sh \
 - `hyperframes check --samples 10`：0 error；布局 / 运行时 / 音频无错误；WCAG AA 文本对比度 52/52 通过；Craft 有 8 条「阅读停留时间 / 小字号」提示，非阻断。
 - `hyperframes lint`：0 error，1 条「单文件较长」警告。
 - `lint_copy.py video/script.md`：红线 0 / 警告 0。
+- `check_copy_repeat.py video/script.md`：PASS（序号模板 0 次、口水词 0 个、AI 句式 1 次 WARN）。
+- `check_copy_repeat.py copy.md`：PASS（同上）。
 - `check_fx_budget.py video/cues.json`：PASS（12 屏 / 爆炸 5/5 / 白闪 3/5 / 突发条 1/1 / 72.00s）。
 - **听感未做人工听辨**；技术指标通过不等于听感通过。
 

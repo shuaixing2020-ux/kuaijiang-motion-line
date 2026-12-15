@@ -43,7 +43,11 @@
     "≤1 次",
     "z-index 7",
     "8–9",
-    "EX01–EX08"
+    "EX01–EX08",
+    "N01–N08",
+    "L1–L5",
+    "H1–H6",
+    "C01–C14"
   ],
   "paths": [
     "references/script-structure.md",
@@ -65,7 +69,13 @@
     "references/video-directions.md",
     "references/explosion-fx.md",
     "scripts/check_fx_budget.py",
-    "examples/deepseek-1214/README.md"
+    "examples/deepseek-1214/README.md",
+    "references/annotated-style.md",
+    "references/copy-viral-playbook.md",
+    "references/voice-emotion.md",
+    "scripts/check_copy_repeat.py",
+    "scripts/check_voice.py",
+    "scripts/check_layout_variety.py"
   ],
   "bans": [
     "全屏压暗",
@@ -81,9 +91,15 @@
     "把爆炸动效当背景铺满",
     "每秒 ≥3 次全屏亮度剧变",
     "没有同口径基线不写涨幅",
-    "联合训练不写成对半"
+    "联合训练不写成对半",
+    "不得连续 3 屏同版式",
+    "AI 讲解片默认长相"
   ],
   "colors": [
+    "#0F0E0C",
+    "#EFE9DC",
+    "#E8452C",
+    "#F5D547",
     "#FF5A3C",
     "#3CE0FF",
     "#FFC53D"
