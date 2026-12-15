@@ -29,6 +29,7 @@ MUST_NOT 用科技风素材堆一屏（代码雨/电路板/主板/绿字终端/�
 MUST_NOT 让首屏常显层不淡出（会压在新屏与满屏视频之上，片尾露出残影） // S09
 MUST_NOT 把爆炸动效当背景铺满（无信息落点、连续空炸） // S10
 MUST_NOT 每秒 ≥3 次全屏亮度剧变（白闪间隔 ≥0.5 s） // S11
+MUST_NOT 连续两屏只有字（无底片/无画中画/无图形主动作）——那是 PPT，不是视频 // S12
 ```
 
 ## POLICY
@@ -66,6 +67,10 @@ P29 MUST 发布快讯区分官方口径与判断：没有同口径基线不写�
 P30 MUST 写文案前先选爆款结构（C01–C10）并选一套主结构：先看同题材近 7 天高完播文案，归结构、不抄句（R28）
 P31 MUST 反重复：序号模板全片 ≤1 次、口水词 0 次、四字连续重复 ≤3 次（R29）
 P32 MUST 情绪按题材分档 E1–E4，一集一档；科普档（E2）不靠音量做情绪（R30）
+P33 MUST 素材先行：先按「相关性 > 视频 > 图片 > 生成图」搜素材并打分，素材定画幅与版面，版面定动效，动效定断句；MUST_NOT 先写文案再找图配（R32）
+P34 MUST 每屏有构图级动作：全片 ≥3 处画中画（P24）+ ≥2 处结构级转场（M1–M8 任一）；纯文字图解屏 ≤1 屏且不相邻（S12）
+P35 MUST 炫技让位于无信息时：至少 2 处「纯为好看」的镜头（立体旋转画中画 / 换位对转 / 宫格翻转 / 撕裂 / 抓取入画），宁可少讲一句
+P36 MUST 方案先素材表后分镜表：素材表写来源、画幅、时长、相关性打分与授权；分镜每屏标素材 id（R33）
 ```
 
 ## RULES
@@ -236,6 +241,20 @@ RULE R31 口播与 BGM 的平衡
     MUST 旁白停 ≥0.3 秒时 BGM 在 0.2 秒内抬 2–3 dB，上限 −20 LUFS，旁白一起立刻压回
     MUST 闪避按档位给参数：E1 threshold .05 / ratio 7；E2–E4 threshold .06 / ratio 4.5 / attack 6 / release 260
     MUST_NOT 用「把 BGM 开大」替代留白设计
+
+RULE R32 素材优先顺序
+    WHEN 进入 STEP 0 找素材
+    THEN 先搜官方原片/一手录屏，再搜同题材视频，再搜图片与截图，最后才允许生成图
+    MUST 每条素材记 4 个字段：来源 URL、画幅、可用时长、与旁白的相关性（1–5）
+    MUST 相关性 3 分以下的素材不用；相关性相同取视频不取图片；只有全无素材才用生成图并标 AI（S06）
+    MUST_NOT 拿「看起来高级」的空镜替代贴题素材；一段贴题的手机录屏胜过一段漂亮的城市延时
+
+RULE R33 版面由素材长出来
+    WHEN 素材表定稿
+    THEN 按画幅分四类版面：竖片→整屏底片；横片→上 2/3 底片 + 下文字带；方图/截图→画中画或对照条；超宽→横带扫过
+    MUST 每屏先按素材排出「底片区 / 文字区 / 角标区」，再决定字效与转场
+    MUST_NOT 让文字压住素材的主体（人脸、界面按钮、代码行）
+    VERIFY scripts/check_layout.py layout.json → PASS
 ```
 
 ## FLOW
@@ -244,10 +263,11 @@ RULE R31 口播与 BGM 的平衡
 FLOW F01 全流程
     SELECT MODE per R01
     ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
-    STEP 1 方向 + 事实底稿 → P27 → 选爆款结构（P30/R28）→ 文案 → P04 P05 P06 → 情绪分档（P32/R30）
+    STEP 0 方向 + 事实底稿 → P27；同时搜素材并按 P33/R32 打分，出素材表（来源/画幅/时长/相关性）
+    STEP 1 版面 → 按画幅分四类版面（R33）→ 定每屏 底片区/文字区/角标区 → 定画中画位（P24/P34）→ 出 layout.json → check_layout.py
+    STEP 2 文案 → 选爆款结构（P30/R28）→ 按版面断句写旁白 → P04 P05 P06 → 情绪分档（P32/R30）
            → lint_copy.py（P07）→ check_copy_repeat.py（P31/R29）
-    STEP 2 素材 → 官方优先（P15）→ 切片（P13）
-    STEP 3 工程 → 9:16 宿主 + N 场景，时间轴按 P08
+    STEP 3 工程 → 素材切片（P13）→ 9:16 宿主 + N 场景，时间轴按 P08；每屏要有构图级动作（P34/P35）
     STEP 4 字效/爆炸 → text-motion-library 选 5 套以上（P09 P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
     STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + 档位情绪指令（R30）→ −16 LUFS
     STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避按档位，R31）
@@ -271,6 +291,7 @@ TOOL check_delivery   PATH scripts/check_delivery.sh       USE 黑场/响度/语
 TOOL lint_skill       PATH scripts/lint_skill.py           USE 本 skill 自身的确定性 Guard
 TOOL probe_timeline   PATH scripts/probe_timeline.cjs      USE 真浏览器探针：timeline 是否注册、每时刻可见屏、页面错误
 TOOL check_fx_budget  PATH scripts/check_fx_budget.py      USE 爆炸预算校验：次数/时长/白闪间隔/突发位次/拍点
+TOOL check_layout     PATH scripts/check_layout.py         USE 版面闸门：素材段数/相关性/画中画数/结构转场/纯字屏（先过它再写文案）
 ```
 
 ## KNOWLEDGE
@@ -289,6 +310,7 @@ KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发
 KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效 + 闭合纪律 + 音效分层 + cues 校验
 KNOWLEDGE K12 references/voice-emotion.md         E1–E4 情绪分档、峰值点、BGM 让位与闪避参数
 KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法
+KNOWLEDGE K14 references/material-first.md        素材先行：搜索顺位、相关性打分、画幅→版面四类、版面→断句、layout.json 闸门
 ```
 
 ## 模式差异
@@ -339,3 +361,7 @@ KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、�
 17. 序号模板全片 ≤1 次，并列数字换开场词；口水词 0 次（`check_copy_repeat.py`）。
 18. 一集一档情绪，峰值 1–2 处；「有分量」靠重音和停顿，不靠压低音量（R30）。
 19. 旁白停 0.3 秒以上，BGM 才抬 2–3 dB 补气口，抬完立刻压回（R31）。
+20. 素材先于文案：先出素材表再写句子，版面跟着画幅走（P33/R32/R33）。
+21. 连续两屏只有字＝违规；全片画中画 ≥3、结构级转场 ≥2、纯字屏 ≤1 且不相邻（S12/P34）。
+22. 相关性优先于画质，视频优先于图片；3 分以下素材直接弃（R32）。
+23. 至少 2 处「纯为好看」的镜头；讲解内容多到放不下时，砍句子不砍炫技位（P35）。

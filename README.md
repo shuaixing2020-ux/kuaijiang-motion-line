@@ -111,6 +111,7 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | [references/voiceover.md](references/voiceover.md) | 分段生产、A2A 音色锚、逐段情绪指令、atempo 边界、响度归一 |
 | [references/voice-emotion.md](references/voice-emotion.md) | E1–E4 情绪分档（题材→强度）、峰值点位置、四旋钮、BGM 让位与闪避参数 |
 | [references/copy-viral-playbook.md](references/copy-viral-playbook.md) | C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法 |
+| [references/material-first.md](references/material-first.md) | 素材先行：搜索顺位（相关性>视频>图片>生成）、四字段打分、画幅→版面四类、版面→断句、纯字屏禁令 |
 | [references/bgm.md](references/bgm.md) | 生成 prompt、中频挖洞、闪避参数表、无旁白版电平、drop 对齐 |
 | [references/qa.md](references/qa.md) | 三项验收清单、故障对照表、无配音版替换项、交付记录模板 |
 | `assets/copy-rules.json` | 结构化文案规则：权重顺序、必挂元素、红线词表、AI 标注规格 |
@@ -120,6 +121,7 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | `scripts/check_material_reuse.py` | 素材复用闸门：同一 `src` 出现 >1 次即报错 |
 | `scripts/lint_skill.py` | 本 skill 自身的确定性 Guard：七段完整、数值/路径/禁令未丢 |
 | `scripts/check_fx_budget.py` | 爆炸预算 Guard：次数 / 时长 / 白闪间隔 / 突发条位次 / 拍点 |
+| `scripts/check_layout.py` | 版面 Guard：素材 ≥8 段、相关性 ≥3、画中画 ≥3、结构转场 ≥2、无连续纯字屏 |
 | `scripts/normalize_lufs.py` | 批量归一化 + 段间密度体检 |
 | `scripts/build_audio_bed.py` | 旁白床 + BGM 对齐/闪避/试混一条命令 |
 | `scripts/check_delivery.sh` | 黑场、响度、语音窗口、抽帧联系表 |

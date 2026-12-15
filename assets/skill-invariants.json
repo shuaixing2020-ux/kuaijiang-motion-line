@@ -64,7 +64,9 @@
     "scripts/probe_timeline.cjs",
     "references/video-directions.md",
     "references/explosion-fx.md",
-    "scripts/check_fx_budget.py"
+    "scripts/check_fx_budget.py",
+    "references/material-first.md",
+    "scripts/check_layout.py"
   ],
   "bans": [
     "全屏压暗",
@@ -80,7 +82,8 @@
     "把爆炸动效当背景铺满",
     "每秒 ≥3 次全屏亮度剧变",
     "没有同口径基线不写涨幅",
-    "联合训练不写成对半"
+    "联合训练不写成对半",
+    "连续两屏只有字"
   ],
   "colors": [
     "#FF5A3C",
