@@ -285,7 +285,7 @@ KNOWLEDGE K06 references/voiceover.md             音色锚、情绪指令、响
 KNOWLEDGE K07 references/bgm.md                   BGM 生成、闪避参数、无旁白版
 KNOWLEDGE K08 references/qa.md                    三项验收与故障对照
 KNOWLEDGE K09 references/transition-recipes.md    3 类转场层 + 9 种逐屏机制（含 3D 立体切片四变体）、立体旋转画中画、素材剧情对应表、逐屏转场的坑、开源对照（482/90+）
-KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发布快讯事实底稿 + DeepSeek 1214 示例
+KNOWLEDGE K10 references/video-directions.md      六种爆款视频方向 + 发布快讯事实底稿 + 爆炸预算
 KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效 + 闭合纪律 + 音效分层 + cues 校验
 KNOWLEDGE K12 references/voice-emotion.md         E1–E4 情绪分档、峰值点、BGM 让位与闪避参数
 KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法
@@ -316,7 +316,7 @@ KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、�
 | 05 实测复现 | 先给结果，再给过程 | A / B | 真实跑测记录 | 录屏 + 结果卡 |
 | 06 行业判断 | 从一个参数升到行业变化 | A | 一条官方证据 | 判断句 + 来源脚注 |
 
-发布快讯的完整落地见 [examples/deepseek-1214/](examples/deepseek-1214/README.md)：模式 A、72 秒、120 BPM、官方事实底稿、逐镜文案、分镜时间轴、素材清单与爆炸预算。
+发布快讯方向只给工艺与检查项，不随仓携带任何一条具体事件的成稿：选题、事实底稿、数字与原文一律按当期官方页面现抓现核，写完跑 `scripts/lint_copy.py` 与 `scripts/check_fx_budget.py`。
 
 ## 硬规则速查
 

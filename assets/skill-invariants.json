@@ -64,8 +64,7 @@
     "scripts/probe_timeline.cjs",
     "references/video-directions.md",
     "references/explosion-fx.md",
-    "scripts/check_fx_budget.py",
-    "examples/deepseek-1214/README.md"
+    "scripts/check_fx_budget.py"
   ],
   "bans": [
     "全屏压暗",

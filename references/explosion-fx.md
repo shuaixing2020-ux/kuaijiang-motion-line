@@ -268,7 +268,7 @@ tl.to(".star", { scale: 1, rotate: 0, opacity: 1, duration: .46,
   "explosions": [
     {"t": 0.0, "dur": 0.5, "screen": "S1", "info": "英伟达不是唯一",
      "fx": ["EX01", "EX03", "EX06"]},
-    {"t": 2.0, "dur": 0.55, "screen": "S2", "info": "1214 揭晓",
+    {"t": 2.0, "dur": 0.55, "screen": "S2", "info": "版本揭晓",
      "fx": ["EX02", "EX04", "EX05"]}
   ],
   "flashes": [{"t": 2.0, "dur": 0.12}]
@@ -276,7 +276,7 @@ tl.to(".star", { scale: 1, rotate: 0, opacity: 1, duration: .46,
 ```
 
 ```sh
-python3 scripts/check_fx_budget.py examples/deepseek-1214/cues.json
+python3 scripts/check_fx_budget.py <你的 cues.json>
 ```
 
 检查项：
