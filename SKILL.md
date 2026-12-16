@@ -1,6 +1,19 @@
 ---
 name: kuaijiang-motion-line
-description: 竖屏动效片生产线——60–80 秒 9:16，三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验、爆款结构选型（C01–C10）与反重复闸门、情绪分档（E1–E4）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
+display_name: 快讲 · 竖屏动效片生产线
+display_name_en: Kuaijiang Motion Line
+description: 竖屏动效片生产线——60–80 秒 9:16，开工四问（风格 / 语音情感 / BGM 情感 / 素材口径）先选：风格 A 炸场体（霓虹大字 + 立体切片 + 动态画中画）、风格 B 考据体（墨底宋体 + 官方素材当证据）；三种模式（A 有声讲解 / B 纯动效卡点 / C 纯文字动效），六种爆款视频方向（发布快讯·突发爆炸 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断）。含发布快讯事实底稿、突发爆炸动效库（EX01–EX08）与爆炸预算校验、爆款结构选型（C01–C10）与反重复闸门、情绪分档（E1–E4）、BGM 情感档（B1–B5）。文案按视频号推荐机制（收藏>转发>评论）收口，导出后按技术/画面/声音三项验收。用于「竖屏讲解片」「爆款口播片」「版本更新宣传片」「突发快讯片」「发布会解读短视频」「动效图解视频」「卡点弹出动效片」「纯文字动效视频」「视频号短视频文案」。
+description_zh: 60–80 秒竖屏动效讲解片生产线，两套风格可选（炸场体 / 考据体），先问风格与语音、BGM 情感，素材先行、最后动效
+description_en: Production line for 60-80s 9:16 vertical motion explainers. Two selectable styles (Blast, Dossier), tone and BGM mood picked up front, material-first layout, script, mixing and delivery QA.
+examples_zh:
+  - 用炸场体做一条新工具上线的快讯
+  - 用考据体拆一下这个新模型的三项能力
+  - 帮我出一条 60 秒竖屏动效讲解片
+examples_en:
+  - Make a 60s vertical explainer in Blast style
+  - Break down this model release in Dossier style
+version: 1.4.0
+author: shuaixing2020
 ---
 
 <!-- compiled: asc-ir 0.3 by hand | rule ids stable，引用时用 P/R/F/S 编号 -->
@@ -71,6 +84,9 @@ P33 MUST 素材先行：先按「相关性 > 视频 > 图片 > 生成图」搜�
 P34 MUST 每屏有构图级动作：全片 ≥3 处画中画（P24）+ ≥2 处结构级转场（M1–M8 任一）；纯文字图解屏 ≤1 屏且不相邻（S12）
 P35 MUST 炫技让位于无信息时：至少 2 处「纯为好看」的镜头（立体旋转画中画 / 换位对转 / 宫格翻转 / 撕裂 / 抓取入画），宁可少讲一句
 P36 MUST 方案先素材表后分镜表：素材表写来源、画幅、时长、相关性打分与授权；分镜每屏标素材 id（R33）
+P37 MUST 开工先定风格：炸场体（blast）| 考据体（dossier）二选一（references/styles.md），一集只穿一套，配色 / 字体 / 转场语法不混用（R34）
+P38 MUST 开工定语音情感档 E1–E4，并把「叫法 + 档位」写进方案总览（references/voice-emotion.md，R30）
+P39 MUST 开工定 BGM 情感档 B1–B5（references/bgm.md 第 0 节），与风格默认搭配不同时必须写明
 ```
 
 ## RULES
@@ -255,6 +271,12 @@ RULE R33 版面由素材长出来
     MUST 每屏先按素材排出「底片区 / 文字区 / 角标区」，再决定字效与转场
     MUST_NOT 让文字压住素材的主体（人脸、界面按钮、代码行）
     VERIFY scripts/check_layout.py layout.json → PASS
+RULE R34 风格落地
+    WHEN 用户选定风格（P37）
+    THEN 按 references/styles.md 取该风格的色板 / 字体 / 转场语法 / 默认声音档
+    MUST 炸场体：深紫黑底 + PingFang SC 900 大字 100–200px + M9 立体切片 + EX 爆炸白闪 + 动态画中画，切点落 120 BPM 拍点
+    MUST 考据体：墨底 #0F0E0C + Songti SC 判词 + SF Mono 等宽注记 + 官方素材做证据卡片，M1–M8 每集各一次，切点跟配音实测时间码
+    MUST_NOT 同一集混用两套色板或字体（炸场体不出现宋体判词，考据体不出现霓虹紫与整屏白闪）
 ```
 
 ## FLOW
@@ -262,12 +284,12 @@ RULE R33 版面由素材长出来
 ```asc
 FLOW F01 全流程
     SELECT MODE per R01
-    ASK 比例时长 / 声音策略 / 素材权限 / 事实口径（一次问完，P01）
+    ASK 开工四问（一次问完，见「开工四问」与 P01）：风格 炸场体|考据体（P37）· 语音情感 E1–E4（P38）· BGM 情感 B1–B5（P39）· 比例时长 / 素材权限 / 事实口径
     STEP 0 方向 + 事实底稿 → P27；同时搜素材并按 P33/R32 打分，出素材表（来源/画幅/时长/相关性）
     STEP 1 版面 → 按画幅分四类版面（R33）→ 定每屏 底片区/文字区/角标区 → 定画中画位（P24/P34）→ 出 layout.json → check_layout.py
     STEP 2 文案 → 选爆款结构（P30/R28）→ 按版面断句写旁白 → P04 P05 P06 → 情绪分档（P32/R30）
            → lint_copy.py（P07）→ check_copy_repeat.py（P31/R29）
-    STEP 3 工程 → 素材切片（P13）→ 9:16 宿主 + N 场景，时间轴按 P08；每屏要有构图级动作（P34/P35）
+    STEP 3 工程 → 素材切片（P13）→ 9:16 宿主 + N 场景，时间轴按 P08；每屏要有构图级动作（P34/P35）；色板 / 字体 / 转场语法按所选风格（R34）
     STEP 4 字效/爆炸 → text-motion-library 选 5 套以上（P09 P10）；爆炸按 explosion-fx 排（P28）并跑 check_fx_budget.py
     STEP 5 配音   IF MODE == A → 音色锚 + 分段生成 + 档位情绪指令（R30）→ −16 LUFS
     STEP 6 混音   IF MODE == A → build_audio_bed.py（闪避按档位，R31）
@@ -311,6 +333,7 @@ KNOWLEDGE K11 references/explosion-fx.md          EX01–EX08 突发爆炸动效
 KNOWLEDGE K12 references/voice-emotion.md         E1–E4 情绪分档、峰值点、BGM 让位与闪避参数
 KNOWLEDGE K13 references/copy-viral-playbook.md   C01–C10 爆款结构库、题材映射、反重复纪律、同事实三写法
 KNOWLEDGE K14 references/material-first.md        素材先行：搜索顺位、相关性打分、画幅→版面四类、版面→断句、layout.json 闸门
+KNOWLEDGE K15 references/styles.md               两套风格：炸场体 blast / 考据体 dossier 的色板、字体、字效、转场与选型
 ```
 
 ## 模式差异
@@ -340,6 +363,24 @@ KNOWLEDGE K14 references/material-first.md        素材先行：搜索顺位、
 
 发布快讯方向只给工艺与检查项，不随仓携带任何一条具体事件的成稿：选题、事实底稿、数字与原文一律按当期官方页面现抓现核，写完跑 `scripts/lint_copy.py` 与 `scripts/check_fx_budget.py`。
 
+## 开工四问（调用本 skill 先问，答完再动工）
+
+用户说「开工」「按 skill 做一条」时，先用一次询问定下这四项；上下文里已经有的答案不再问，只问缺的：
+
+> ① **风格**：炸场体（霓虹大字、立体切片、三秒一炸）还是考据体（墨底宋体、官方素材当证据、逐屏拆解）？
+> ② **语音情感**：E1 快讯炸裂 / E2 参数科普 / E3 实测纪实 / E4 判断观点？
+> ③ **BGM 情感**：B1 燃向鼓点 / B2 科技脉冲 / B3 悬疑紧张 / B4 轻快弹跳 / B5 宏大叙事？
+> ④ **素材口径**：官方原片 / 录屏 / 媒体片段 哪些能用，能不能用生成图，目标时长多少？
+
+| # | 问 | 选项 | 不答时的默认 |
+| --- | --- | --- | --- |
+| 1 | 风格 | **炸场体** `blast`｜**考据体** `dossier`（详表 references/styles.md） | 方向 01 → 炸场体；其余 → 考据体 |
+| 2 | 语音情感 | E1 快讯炸裂（兴奋提速）/ E2 参数科普（冷静克制）/ E3 实测纪实（平实）/ E4 判断观点（沉稳笃定） | 炸场体 → E1；考据体 → E2（判断屏转 E4） |
+| 3 | BGM 情感 | B1 燃向鼓点 / B2 科技脉冲 / B3 悬疑紧张 / B4 轻快弹跳 / B5 宏大叙事 | 炸场体 → B1；考据体 → B2 |
+| 4 | 素材口径 | 官方原片 / 录屏 / 媒体片段 / 生成图（须标 AI）· 目标时长 | 官方原片优先，生成图须标 AI |
+
+四问的答案写进方案首屏「总览」表（风格 / 语音情感 / BGM 情感 三行），后续每步按它执行：风格 → 色板、字体、转场语法（R34）；语音情感 → 情绪档与指令（R30）；BGM 情感 → 生成 prompt 与闪避参数（references/bgm.md 第 0 节）。
+
 ## 硬规则速查
 
 1. `data-duration` 必须 ≥ 宿主时长，少 0.2 s 就是黑边（R03）。
@@ -365,3 +406,5 @@ KNOWLEDGE K14 references/material-first.md        素材先行：搜索顺位、
 21. 连续两屏只有字＝违规；全片画中画 ≥3、结构级转场 ≥2、纯字屏 ≤1 且不相邻（S12/P34）。
 22. 相关性优先于画质，视频优先于图片；3 分以下素材直接弃（R32）。
 23. 至少 2 处「纯为好看」的镜头；讲解内容多到放不下时，砍句子不砍炫技位（P35）。
+24. 开工先问四件事：风格（炸场体 / 考据体）、语音情感（E1–E4）、BGM 情感（B1–B5）、素材口径；答完再进流程，没答按默认并标「默认」（P37–P39）。
+25. 一集只穿一套风格：炸场体＝霓虹黑体 + 立体切片 + 动态画中画；考据体＝墨底宋体 + 官方素材卡片（R34）。

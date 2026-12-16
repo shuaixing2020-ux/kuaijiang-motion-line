@@ -9,6 +9,19 @@
 - 76 秒 恭迎体·无配音 BGM 版（纯动效）
 - 45.5 秒 炸裂版 · 女声口播 + 战斗 BGM：16 屏 / 18 套字效 / 3 类转场 / 9 段实拍 / −16.5 LUFS / 峰值 −3.5 dBTP
 
+## 本版新增：两套风格 + 开工四问
+
+调用 skill 先问四件事（`SKILL.md`「开工四问」），答完再动工：
+
+| # | 问 | 选项 | 不答时默认 |
+| --- | --- | --- | --- |
+| 1 | **风格** | **炸场体** `blast`：深紫黑底 + 粗黑 900 霓虹大字 + 3D 立体切片 + 动态画中画，120 BPM 拍点切屏（代表片：Codex 0 元剪辑宣传片）｜**考据体** `dossier`：墨黑底 + 宋体判词 + 等宽注记 + 官方素材当证据卡片，M1–M8 每集各一次（代表片：Gemini Agent 拆解片） | 方向 01 → 炸场体；其余 → 考据体 |
+| 2 | **语音情感** | E1 快讯炸裂（兴奋提速）｜ E2 参数科普（冷静克制）｜ E3 实测纪实（平实）｜ E4 判断观点（沉稳笃定） | 炸场体 → E1；考据体 → E2（结论屏转 E4） |
+| 3 | **BGM 情感** | B1 燃向鼓点 ｜ B2 科技脉冲 ｜ B3 悬疑紧张 ｜ B4 轻快弹跳 ｜ B5 宏大叙事 | 炸场体 → B1；考据体 → B2 |
+| 4 | **素材口径** | 官方原片 / 录屏 / 媒体片段 / 生成图（须标 AI）· 目标时长 | 官方原片优先 |
+
+风格是外观语法，不替代模式与方向：一集只穿一套（P37、R34），色板、字体、转场语法从 `references/styles.md` 取；语音情感即 E1–E4 档（`references/voice-emotion.md`），BGM 情感见 `references/bgm.md` 第 0 节。四项答案写进方案首屏「总览」表。
+
 ## 三种模式
 
 | 模式 | 声音 | 字幕 | 画面 | 时长 |
@@ -76,6 +89,15 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 
 放进支持 `SKILL.md` 约定的 skill 目录即可被自动加载；也可以直接当文档读，`references/` 下的内容不依赖任何特定工具。
 
+**传到 WorkBuddy**
+
+仓库根目录带 `manifest.yaml`（name / version / description / category / author），`SKILL.md` 的 YAML frontmatter 带市场所需的 `display_name` / `display_name_en` / `description_zh` / `description_en` / `version` / `author` / `examples_zh` / `examples_en`。打包时 `SKILL.md` 必须在 zip 根目录（不能再套一层文件夹），不带 `.git`、`.DS_Store`、`__MACOSX`：
+
+```sh
+zip -r kuaijiang-motion-line.zip SKILL.md manifest.yaml README.md LICENSE HANDOFF.md references scripts assets -x '*.DS_Store' -x '*__pycache__*'
+```
+
+
 **依赖**
 
 | 用途 | 依赖 |
@@ -88,7 +110,7 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 ## 怎么用
 
 ```
-1. 定模式选方向 比例时长 / 声音方案 / 素材权限 / 事实口径；发布快讯先填事实底稿
+1. 开工四问       风格（炸场体 / 考据体）· 语音情感（E1–E4）· BGM 情感（B1–B5）· 素材口径；再定模式选方向，发布快讯先填事实底稿
 2. 写文案       钩子 → 三刀 → 换赛道 → 金句（逐场景表），过 lint_copy.py 闸门
 3. 抓官方素材   官网原图、官方样片；每条数字留 URL
 4. 搭场景       一个宿主 + N 个场景，原生 HTML/CSS/GSAP；爆炸按 explosion-fx 排并跑预算校验
@@ -103,6 +125,7 @@ cp -R kuaijiang-motion-line ~/.agents/skills/
 | --- | --- |
 | [references/script-structure.md](references/script-structure.md) | 七段骨架、句式、1080×1920 文字安全区、文案表模板、反例 |
 | [references/wechat-channels.md](references/wechat-channels.md) | 视频号推荐机制→文案动作：权重排序、可存物位、转发理由、红线、交付前 12 问 |
+| [references/styles.md](references/styles.md) | 两套风格：炸场体 `blast` / 考据体 `dossier` 的色板、字体、字效、转场语法、节奏与默认声音 |
 | [references/scene-authoring.md](references/scene-authoring.md) | clip 属性契约、六个必踩的坑、字体本地化、抽帧自检 |
 | [references/motion-effects.md](references/motion-effects.md) | B 模式：满屏不压暗、窗口/转场/抓取入画、切片去重、三个引擎级坑 |
 | [references/text-motion-library.md](references/text-motion-library.md) | 18 套字效（弹入/遮罩上推/切片/翻牌/由散到聚/扫光…）+ 轮换纪律 |

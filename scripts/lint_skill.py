@@ -9,6 +9,7 @@
   2. 数值保真：assets/skill-invariants.json 里列的数字必须原样出现
   3. 路径有效：TOOLS 的 PATH、KNOWLEDGE 的链接必须在磁盘上真实存在
   4. 禁令保真：SAFETY 段里 MUST_NOT 逐条，关键禁令文字不得丢失
+  4b. 术语保真：invariants.terms 里的风格名、情感档名不得丢失
 另外查规则编号唯一、无重复行。
 退出码：0 通过，1 失败。
 """
@@ -52,6 +53,10 @@ def main():
     for c in inv["colors"]:
         if c not in text:
             fails.append(f"色值丢失: {c}")
+    # 4b. 术语（风格名 / 情感档）
+    for t in inv.get("terms", []):
+        if t not in text:
+            fails.append(f"术语丢失: {t}")
 
     # 编号唯一
     ids = re.findall(r"\b(P\d{2}|R\d{2}|S\d{2}|F\d{2})\b", text)

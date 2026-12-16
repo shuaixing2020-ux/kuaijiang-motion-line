@@ -66,7 +66,8 @@
     "references/explosion-fx.md",
     "scripts/check_fx_budget.py",
     "references/material-first.md",
-    "scripts/check_layout.py"
+    "scripts/check_layout.py",
+    "references/styles.md"
   ],
   "bans": [
     "全屏压暗",
@@ -89,5 +90,14 @@
     "#FF5A3C",
     "#3CE0FF",
     "#FFC53D"
+  ],
+  "terms": [
+    "炸场体",
+    "考据体",
+    "blast",
+    "dossier",
+    "开工四问",
+    "B1–B5",
+    "E1–E4"
   ]
 }

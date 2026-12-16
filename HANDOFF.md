@@ -16,6 +16,7 @@
 | 层 | 位置 | 作用 |
 | --- | --- | --- |
 | 主规则 | `SKILL.md` | 生产流程、模式表、硬规则 P/R 编号 |
+| 风格 | `references/styles.md` | 两套外观语法：炸场体 `blast` / 考据体 `dossier`；开工四问先选风格、语音情感（E1–E4）、BGM 情感（B1–B5） |
 | 方向 | `references/video-directions.md` | 选题切口（发布快讯 / 三刀对比 / 算账 / 清单判据 / 实测复现 / 行业判断） |
 | 结构 | `references/script-structure.md` | 60–80 秒的段落骨架与镜头数 |
 | 文案 | `references/copy-viral-playbook.md`、`assets/copy-rules.json` | 标题、钩子、发布文案、禁写句式 |
