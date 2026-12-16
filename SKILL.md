@@ -12,6 +12,7 @@ examples_zh:
 examples_en:
   - Make a 60s vertical explainer in Blast style
   - Break down this model release in Dossier style
+  - Produce a 60-second vertical motion explainer video
 version: 1.4.0
 author: shuaixing2020
 ---
